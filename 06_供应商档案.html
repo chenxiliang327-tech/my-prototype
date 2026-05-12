@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>供应商档案 · ERP采购管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pri: #2563EB;
+    --pri-l: #EFF6FF;
+    --pri-soft: #DBE7FB;
+    --pri-d: #1D4ED8;
+    --pri-deep: #1E3A8A;
+
+    --green: #16A34A; --green-l: #DCFCE7; --green-d: #166534;
+    --amber: #EA580C; --amber-l: #FFF7ED; --amber-d: #9A3412;
+    --red:   #DC2626; --red-l:   #FEF2F2; --red-d:   #991B1B;
+    --gold:  #D97706;
+    --purple: #7C3AED; --purple-l: #F5F3FF; --purple-d: #5B21B6;
+
+    --txt1: #111827;
+    --txt2: #4B5563;
+    --txt3: #6B7280;
+    --txt4: #9CA3AF;
+
+    --border: #E5E7EB;
+    --border-l: #F3F4F6;
+    --bg: #F3F6FB;
+    --bg-soft: #F9FAFB;
+
+    --sb-bg: #161B27;
+    --sb-bg-deep: #0F131C;
+    --sb-hover: #1E2435;
+    --sb-active: #252D40;
+    --sb-txt: rgba(255,255,255,0.58);
+    --sb-txt-h: rgba(255,255,255,0.88);
+    --sb-txt-a: #fff;
+    --sb-txt-dim: rgba(255,255,255,0.35);
+    --sb-border: rgba(255,255,255,0.07);
+
+    --shc: 0 1px 3px rgba(17,24,39,0.06), 0 1px 2px rgba(17,24,39,0.04);
+    --shm: 0 4px 12px rgba(17,24,39,0.06), 0 2px 4px rgba(17,24,39,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    color: var(--txt1);
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .tabnum { font-variant-numeric: tabular-nums; }
+
+  /* ============ Layout ============ */
+  .app { display: flex; height: 100vh; min-width: 1280px; overflow: hidden; }
+  .sidebar {
+    width: 192px; flex-shrink: 0;
+    background: var(--sb-bg);
+    display: flex; flex-direction: column;
+    height: 100vh;
+  }
+  .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ============ Sidebar ============ */
+  .sb-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .sb-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--pri); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .sb-logo-text { display: flex; flex-direction: column; min-width: 0; }
+  .sb-logo-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .sb-logo-sub { font-size: 10.5px; color: var(--sb-txt); margin-top: 2px; }
+
+  .sb-menu { flex: 1; overflow-y: auto; padding: 10px 0 16px; }
+  .sb-menu::-webkit-scrollbar { width: 0; }
+
+  .sb-section-label {
+    font-size: 10.5px; color: var(--sb-txt-dim);
+    padding: 10px 16px 6px; letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 500;
+  }
+  .sb-parent {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; cursor: pointer;
+    color: var(--sb-txt); font-size: 13px; font-weight: 500;
+    transition: all 0.15s; user-select: none;
+  }
+  .sb-parent:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-parent.open { color: var(--sb-txt-h); }
+  .sb-parent.active {
+    background: var(--pri); color: #fff; border-radius: 6px; font-weight: 600;
+    position: relative;
+  }
+  .sb-parent.active::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: var(--pri);
+  }
+  .sb-parent.active .sb-parent-icon { opacity: 1; }
+  .sb-parent-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.65; }
+  .sb-parent.open .sb-parent-icon, .sb-parent:hover .sb-parent-icon { opacity: 1; }
+  .sb-parent-label { flex: 1; }
+  .sb-arrow { font-size: 11px; color: inherit; transition: transform 0.2s; flex-shrink: 0; }
+  .sb-parent.open .sb-arrow { transform: rotate(90deg); }
+
+  .sb-children { overflow: hidden; }
+  .sb-child {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px 7px 44px;
+    font-size: 12.5px; color: var(--sb-txt);
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .sb-child::before {
+    content: ''; position: absolute;
+    left: 28px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+  }
+  .sb-child:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-child:hover::before { background: rgba(255,255,255,0.6); }
+  .sb-child.active {
+    background: var(--pri); color: #fff; border-radius: 6px; font-weight: 500;
+  }
+  .sb-child.active::before {
+    background: var(--pri); box-shadow: 0 0 8px rgba(37,99,235,0.6);
+  }
+  .sb-child.active::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: var(--pri);
+  }
+
+  /* ============ Topbar ============ */
+  .topbar {
+    height: 50px; background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 18px; flex-shrink: 0;
+  }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--txt3);
+  }
+  .breadcrumb .sep { color: var(--txt4); }
+  .breadcrumb .current { color: var(--txt1); font-weight: 600; }
+  .bc-back {
+    font-size: 12px; color: var(--txt3); text-decoration: none;
+    margin-left: 14px; white-space: nowrap; font-weight: 500;
+  }
+  .bc-back:hover { color: var(--pri); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--txt3);
+    font-size: 12.5px; cursor: pointer;
+    margin-right: 8px; width: 220px;
+  }
+  .topbar-search:hover { border-color: var(--pri); color: var(--txt2); }
+  .kbd {
+    display: inline-flex; align-items: center;
+    padding: 1px 5px; background: #fff;
+    border: 1px solid var(--border); border-radius: 3px;
+    font-size: 10.5px; color: var(--txt3);
+    font-family: 'SF Mono', 'Menlo', monospace;
+    margin-left: auto;
+  }
+  .topbar-icon-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px; cursor: pointer; color: var(--txt3);
+    position: relative;
+  }
+  .topbar-icon-btn:hover { background: var(--bg); color: var(--txt1); }
+  .topbar-badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    background: var(--red); border-radius: 50%;
+  }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 14px; margin-left: 6px;
+    border-left: 1px solid var(--border);
+    height: 32px; cursor: pointer; border-radius: 5px;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    background: var(--pri); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .topbar-user-info { line-height: 1.2; white-space: nowrap; }
+  .topbar-user-name { font-size: 13px; font-weight: 600; }
+  .topbar-user-role { font-size: 10.5px; color: var(--txt3); margin-top: 1px; }
+
+  /* ============ Content ============ */
+  .content {
+    padding: 14px 18px;
+    flex: 1; overflow: auto;
+  }
+
+  /* ============ Card ============ */
+  .card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+  }
+  .chd {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .cht {
+    font-size: 14px; font-weight: 700; color: var(--txt1);
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .chd-sub { font-size: 11.5px; color: var(--txt4); font-weight: 500; }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 30px; padding: 0 13px;
+    border-radius: 5px; font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer; white-space: nowrap;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .bp { background: var(--pri); color: #fff; }
+  .bp:hover { background: var(--pri-d); }
+  .bo { background: #fff; color: var(--txt2); border: 1px solid var(--border); }
+  .bo:hover { color: var(--pri); border-color: var(--pri); }
+  .bt { background: transparent; color: var(--pri); padding: 0 6px; height: 26px; font-size: 12.5px; }
+  .bt:hover { color: var(--pri-d); text-decoration: underline; }
+  .bs { height: 26px; font-size: 12px; padding: 0 10px; border-radius: 4px; }
+  .bl { height: 34px; padding: 0 18px; font-size: 13.5px; }
+
+  /* ============ Tags ============ */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    line-height: 18px; white-space: nowrap;
+  }
+  .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .tag-g { background: var(--green-l); color: var(--green-d); }
+  .tag-r { background: var(--red-l); color: var(--red-d); }
+  .tag-o { background: var(--amber-l); color: var(--amber-d); }
+  .tag-b { background: var(--pri-l); color: var(--pri-d); }
+  .tag-d { background: var(--bg); color: var(--txt3); }
+  .tag-p { background: var(--purple-l); color: var(--purple-d); }
+  .tag-gold { background: #FFFBEB; color: #92400E; }
+
+  /* ============ Supplier Header Card ============ */
+  .sup-header {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 14px;
+  }
+  .sup-avatar {
+    width: 64px; height: 64px;
+    background: var(--bg); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700; color: var(--pri);
+    flex-shrink: 0; border: 1px solid var(--border);
+  }
+  .sup-info-block { flex: 1; min-width: 0; }
+  .sup-name-line {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sup-main-name {
+    font-size: 18px; font-weight: 700; color: var(--txt1); line-height: 1.3;
+  }
+  .sup-stars { color: var(--gold); font-size: 13px; letter-spacing: -0.5px; }
+  .sup-meta-line {
+    font-size: 13px; color: var(--txt3); margin-top: 4px;
+    display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+  }
+  .sup-meta-line .sep { color: var(--txt4); margin: 0 6px; }
+  .sup-contact-line {
+    font-size: 11.5px; color: var(--txt4); margin-top: 3px;
+    display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+  }
+  .sup-contact-line .sep { color: var(--border); margin: 0 6px; }
+
+  .sup-score-block {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0 20px; border-left: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sup-score-num {
+    font-size: 28px; font-weight: 700; color: var(--pri);
+    line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  .sup-score-label {
+    font-size: 11px; color: var(--txt4); margin-top: 2px; font-weight: 500;
+  }
+  .sup-score-trend {
+    font-size: 11px; font-weight: 600; color: var(--green);
+    margin-top: 4px; display: flex; align-items: center; gap: 2px;
+  }
+
+  .sup-actions {
+    display: flex; flex-direction: column; gap: 6px;
+    flex-shrink: 0; padding-left: 16px;
+  }
+
+  /* ============ Two Column Layout ============ */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 60fr 40fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .col-left { display: flex; flex-direction: column; gap: 14px; }
+  .col-right { display: flex; flex-direction: column; gap: 14px; }
+  .col-right .card:last-child { flex: 1; display: flex; flex-direction: column; }
+  .col-right .card:last-child .co-body { flex: 1; }
+
+  /* ============ Radar Chart Card ============ */
+  .radar-body {
+    padding: 16px;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .radar-chart { flex-shrink: 0; }
+  .radar-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+  .radar-item { display: flex; align-items: center; gap: 8px; }
+  .radar-item-label {
+    font-size: 13px; color: var(--txt2); font-weight: 500;
+    width: 72px; flex-shrink: 0; white-space: nowrap;
+  }
+  .radar-item-bar {
+    flex: 1; height: 4px; background: var(--border-l);
+    border-radius: 2px; overflow: hidden; min-width: 0;
+  }
+  .radar-item-bar > i {
+    display: block; height: 100%; background: var(--pri); border-radius: 2px;
+  }
+  .radar-item-bar > i.warn { background: var(--amber); }
+  .radar-item-value {
+    font-size: 13px; font-weight: 700; color: var(--txt1);
+    min-width: 28px; text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .radar-item-value.warn { color: var(--amber); }
+  .radar-note {
+    font-size: 11px; color: var(--txt4); padding-top: 6px;
+    border-top: 1px dashed var(--border-l); margin-top: 4px;
+    line-height: 1.6;
+  }
+
+  /* ============ KPI compact ============ */
+  .kpi-row-compact {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; border: 1px solid var(--border-l);
+    border-radius: 6px; overflow: hidden; margin: 14px 16px 0;
+  }
+  .kpi-compact {
+    padding: 10px 14px;
+    border-right: 1px solid var(--border-l);
+  }
+  .kpi-compact:last-child { border-right: none; }
+  .kpi-compact-label {
+    font-size: 11px; color: var(--txt3); font-weight: 500; margin-bottom: 4px;
+  }
+  .kpi-compact-value {
+    font-size: 18px; font-weight: 700; color: var(--txt1);
+    line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  .kpi-compact-value small {
+    font-size: 11.5px; font-weight: 500; color: var(--txt3); margin-left: 2px;
+  }
+  .kpi-compact-sub {
+    font-size: 10.5px; color: var(--green); font-weight: 600;
+    margin-top: 3px;
+  }
+
+  .trend-chart { padding: 12px 16px 14px; }
+
+  /* ============ Timeline ============ */
+  .tl-card { display: flex; flex-direction: column; }
+  .tl-scroll-wrap { position: relative; flex: 1; min-height: 0; }
+  .tl-scroll {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 14px 16px 6px;
+  }
+  .tl-scroll::-webkit-scrollbar { width: 4px; }
+  .tl-scroll::-webkit-scrollbar-track { background: transparent; }
+  .tl-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .tl-scroll::-webkit-scrollbar-thumb:hover { background: var(--txt4); }
+  .tl-scroll-wrap::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 4px;
+    height: 32px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+  }
+  .tl-item {
+    display: flex; gap: 12px; position: relative;
+    padding-bottom: 18px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-dot-wrap {
+    width: 20px; display: flex; flex-direction: column; align-items: center;
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .tl-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .tl-dot.blue { background: var(--pri-l); color: var(--pri); }
+  .tl-dot.green { background: var(--green-l); color: var(--green); }
+  .tl-dot.purple { background: var(--purple-l); color: var(--purple); }
+  .tl-dot.orange { background: var(--amber-l); color: var(--amber); }
+  .tl-dot.gray { background: var(--bg); color: var(--txt4); }
+  .tl-dot svg { width: 11px; height: 11px; }
+  .tl-line {
+    position: absolute; left: 9px; top: 22px; bottom: -2px;
+    width: 1px; background: var(--border);
+  }
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-meta {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 3px;
+  }
+  .tl-date { font-size: 11.5px; color: var(--txt4); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .tl-type { font-size: 10.5px; padding: 1px 7px; }
+  .tl-title { font-size: 13px; color: var(--txt1); font-weight: 600; line-height: 1.4; }
+  .tl-desc { font-size: 12.5px; color: var(--txt3); margin-top: 2px; line-height: 1.5; }
+
+  /* ============ AI Label Cloud ============ */
+  .label-cloud { padding: 14px 16px 16px; }
+  .label-section-title {
+    font-size: 10.5px; color: var(--txt4); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+  .core-labels { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .core-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12.5px; font-weight: 600;
+    border: 1px solid;
+  }
+  .core-label.blue { background: var(--pri-l); color: var(--pri-d); border-color: var(--pri-soft); }
+  .core-label.green { background: var(--green-l); color: var(--green-d); border-color: #BBF7D0; }
+  .core-label.purple { background: var(--purple-l); color: var(--purple-d); border-color: #DDD6FE; }
+  .core-label .conf { font-size: 11px; color: var(--txt4); font-weight: 500; }
+
+  .aux-labels { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aux-label {
+    display: inline-flex; align-items: center;
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 500;
+    background: var(--bg); color: var(--txt3);
+  }
+
+  .ai-meta {
+    font-size: 11px; color: var(--txt4); margin-top: 12px;
+    line-height: 1.6; padding-top: 10px;
+    border-top: 1px dashed var(--border-l);
+  }
+
+  /* ============ Risk Row ============ */
+  .risk-body { padding: 14px 16px; }
+  .risk-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0;
+  }
+  .risk-row + .risk-row { border-top: 1px solid var(--border-l); }
+  .risk-icon { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+  .risk-icon.ok { color: var(--green); }
+  .risk-icon.warn { color: var(--amber); }
+  .risk-label { font-size: 13px; color: var(--txt2); font-weight: 500; width: 64px; flex-shrink: 0; }
+  .risk-status { font-size: 13px; font-weight: 600; }
+  .risk-status.ok { color: var(--green); }
+  .risk-status.warn { color: var(--amber); }
+  .risk-detail { font-size: 12px; color: var(--txt3); margin-top: 2px; }
+  .risk-meta {
+    font-size: 11px; color: var(--txt4); margin-top: 10px;
+    padding-top: 10px; border-top: 1px dashed var(--border-l);
+    line-height: 1.6;
+  }
+
+  /* ============ Contract / Order List ============ */
+  .co-body { padding: 0; }
+  .co-section-label {
+    font-size: 10.5px; color: var(--txt4); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 12px 16px 6px;
+  }
+  .co-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  .co-row + .co-row { border-top: 1px solid var(--border-l); }
+  .co-row:hover { background: #FAFBFD; }
+  .co-id { font-size: 12px; color: var(--txt3); font-weight: 500; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .co-title { flex: 1; min-width: 0; color: var(--txt1); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .co-amount { font-weight: 700; color: var(--txt1); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .co-extra { font-size: 12px; color: var(--txt4); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .co-detail-btn {
+    font-size: 12px; color: var(--pri); font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .co-detail-btn:hover { text-decoration: underline; }
+  .co-divider { border-top: 1px solid var(--border); margin: 0; }
+  .co-footer { padding: 10px 16px; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============= Sidebar ============= -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">采</div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">ERP 采购管理系统</div>
+      </div>
+    </div>
+
+    <div class="sb-menu">
+      <div class="sb-section-label">业务</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="sb-parent-label">工作台</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+        <span class="sb-parent-label">采购询价</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="sb-parent-label">采购合同</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M3 3h2l3 13h11l3-9H6"/></svg>
+        <span class="sb-parent-label">采购订单</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="sb-parent-label">自动化补货</span>
+      </div>
+
+      <div class="sb-section-label">资源</div>
+      <div class="sb-parent active">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="sb-parent-label">供应商管理</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        <span class="sb-parent-label">数据分析</span>
+      </div>
+
+      <div class="sb-section-label">系统</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="sb-parent-label">系统设置</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============= Main ============= -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>首页</span>
+        <span class="sep">/</span>
+        <span>供应商管理</span>
+        <span class="sep">/</span>
+        <span class="current">苏州金昇玻璃制品股份有限公司</span>
+      </div>
+      <a class="bc-back" href="#">← 返回供应商列表</a>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>搜索单据 / 供应商</span>
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="topbar-icon-btn" title="帮助">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="topbar-icon-btn" title="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="topbar-badge"></span>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar">敏</div>
+          <div class="topbar-user-info">
+            <div class="topbar-user-name">王小敏</div>
+            <div class="topbar-user-role">采购员 · 包材组</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="content">
+
+      <!-- ===== Supplier Header Card ===== -->
+      <div class="sup-header">
+        <div class="sup-avatar">苏</div>
+        <div class="sup-info-block">
+          <div class="sup-name-line">
+            <span class="sup-main-name">苏州金昇玻璃制品股份有限公司</span>
+            <span class="sup-stars">★★★★★</span>
+            <span class="tag tag-b" style="font-size:11.5px;"><span class="tag-dot"></span>A 级战略供应商</span>
+          </div>
+          <div class="sup-meta-line">
+            <span>统一信用代码 91320500MA1XXXXX</span>
+            <span class="sep">·</span>
+            <span>江苏苏州</span>
+            <span class="sep">·</span>
+            <span>成立 2008 年</span>
+            <span class="sep">·</span>
+            <span>注册资本 5,000 万</span>
+            <span class="sep">·</span>
+            <span>员工 320 人</span>
+          </div>
+          <div class="sup-contact-line">
+            <span>主营品类：玻璃包材、化妆品瓶器</span>
+            <span class="sep">·</span>
+            <span>联系人：周建明（销售总监）</span>
+            <span class="sep">·</span>
+            <span>+86 138-XXXX-2841</span>
+          </div>
+        </div>
+        <div class="sup-score-block">
+          <div class="sup-score-num tabnum">92.5</div>
+          <div class="sup-score-label">综合得分</div>
+          <div class="sup-score-trend tabnum">近 90 天 ↑ +1.8</div>
+        </div>
+        <div class="sup-actions">
+          <button class="btn bp bl">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+            发起询价
+          </button>
+          <button class="btn bo">续签合同</button>
+          <button class="btn bo">发起评级</button>
+          <button class="btn bt">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            导出供应商报告
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Two Column Main ===== -->
+      <div class="profile-grid">
+
+        <!-- ===== Left Column ===== -->
+        <div class="col-left">
+
+          <!-- Card 1: Radar Chart -->
+          <div class="card">
+            <div class="chd">
+              <div class="cht">综合能力评估</div>
+              <span class="chd-sub">6 维度加权打分</span>
+            </div>
+            <div class="radar-body">
+              <!-- SVG Radar Chart -->
+              <svg class="radar-chart" viewBox="0 0 280 280" width="280" height="280" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(140,140)">
+                  <!-- Grid: 5 concentric hexagons (20%, 40%, 60%, 80%, 100%) -->
+                  <!-- scale = max radius 105 -->
+                  <!-- Hexagon points at angles: 90, 30, -30, -90, -150, 150 degrees -->
+                  <!-- 20% ring (r=21) -->
+                  <polygon points="0,-21 18.19,-10.5 18.19,10.5 0,21 -18.19,10.5 -18.19,-10.5" fill="none" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <!-- 40% ring (r=42) -->
+                  <polygon points="0,-42 36.37,-21 36.37,21 0,42 -36.37,21 -36.37,-21" fill="none" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <!-- 60% ring (r=63) -->
+                  <polygon points="0,-63 54.56,-31.5 54.56,31.5 0,63 -54.56,31.5 -54.56,-31.5" fill="none" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <!-- 80% ring (r=84) -->
+                  <polygon points="0,-84 72.75,-42 72.75,42 0,84 -72.75,42 -72.75,-42" fill="none" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <!-- 100% ring (r=105) -->
+                  <polygon points="0,-105 90.93,-52.5 90.93,52.5 0,105 -90.93,52.5 -90.93,-52.5" fill="none" stroke="#E5E7EB" stroke-width="0.7"/>
+
+                  <!-- Axis lines from center to each vertex -->
+                  <line x1="0" y1="0" x2="0" y2="-105" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <line x1="0" y1="0" x2="90.93" y2="-52.5" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <line x1="0" y1="0" x2="90.93" y2="52.5" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <line x1="0" y1="0" x2="0" y2="105" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <line x1="0" y1="0" x2="-90.93" y2="52.5" stroke="#E5E7EB" stroke-width="0.7"/>
+                  <line x1="0" y1="0" x2="-90.93" y2="-52.5" stroke="#E5E7EB" stroke-width="0.7"/>
+
+                  <!-- Data polygon: [价格88, 质量95, 交付92, 服务90, 创新75, 风险96]
+                       Angles (from top clockwise): 90°(top), 30°, -30°, -90°(bottom), -150°, 150°
+                       value/100 * 105 = radius
+                       Price 88 → r=92.4 → (0, -92.4)
+                       Quality 95 → r=99.75 → (86.39, -49.88)
+                       Delivery 92 → r=96.6 → (83.66, 48.3)
+                       Service 90 → r=94.5 → (0, 94.5)
+                       Innovation 75 → r=78.75 → (-68.2, 39.38)
+                       Risk 96 → r=100.8 → (-87.3, -50.4) -->
+                  <polygon points="0,-92.4 86.39,-49.88 83.66,48.3 0,94.5 -68.2,39.38 -87.3,-50.4"
+                           fill="#2563EB" fill-opacity="0.15"
+                           stroke="#2563EB" stroke-width="2"/>
+
+                  <!-- Data points -->
+                  <circle cx="0" cy="-92.4" r="4" fill="#2563EB"/>
+                  <circle cx="86.39" cy="-49.88" r="4" fill="#2563EB"/>
+                  <circle cx="83.66" cy="48.3" r="4" fill="#2563EB"/>
+                  <circle cx="0" cy="94.5" r="4" fill="#2563EB"/>
+                  <circle cx="-68.2" cy="39.38" r="4" fill="#2563EB"/>
+                  <circle cx="-87.3" cy="-50.4" r="4" fill="#2563EB"/>
+                </g>
+
+                <!-- Labels outside the hexagon -->
+                <text x="140" y="26" text-anchor="middle" fill="#4B5563" font-size="11.5" font-weight="500" font-family="'Noto Sans SC', sans-serif">价格竞争力</text>
+                <text x="140" y="39" text-anchor="middle" fill="#2563EB" font-size="11" font-weight="700" font-family="'Noto Sans SC', sans-serif">88</text>
+
+                <text x="252" y="82" text-anchor="start" fill="#4B5563" font-size="11.5" font-weight="500" font-family="'Noto Sans SC', sans-serif">质量稳定性</text>
+                <text x="252" y="95" text-anchor="start" fill="#2563EB" font-size="11" font-weight="700" font-family="'Noto Sans SC', sans-serif">95</text>
+
+                <text x="252" y="204" text-anchor="start" fill="#4B5563" font-size="11.5" font-weight="500" font-family="'Noto Sans SC', sans-serif">交付准时性</text>
+                <text x="252" y="217" text-anchor="start" fill="#2563EB" font-size="11" font-weight="700" font-family="'Noto Sans SC', sans-serif">92</text>
+
+                <text x="140" y="260" text-anchor="middle" fill="#4B5563" font-size="11.5" font-weight="500" font-family="'Noto Sans SC', sans-serif">服务响应</text>
+                <text x="140" y="273" text-anchor="middle" fill="#2563EB" font-size="11" font-weight="700" font-family="'Noto Sans SC', sans-serif">90</text>
+
+                <text x="28" y="204" text-anchor="end" fill="#4B5563" font-size="11.5" font-weight="500" font-family="'Noto Sans SC', sans-serif">创新能力</text>
+                <text x="28" y="217" text-anchor="end" fill="#EA580C" font-size="11" font-weight="700" font-family="'Noto Sans SC', sans-serif">75</text>
+
+                <text x="28" y="82" text-anchor="end" fill="#4B5563" font-size="11.5" font-weight="500" font-family="'Noto Sans SC', sans-serif">风险控制</text>
+                <text x="28" y="95" text-anchor="end" fill="#2563EB" font-size="11" font-weight="700" font-family="'Noto Sans SC', sans-serif">96</text>
+              </svg>
+
+              <!-- Right: dimension list -->
+              <div class="radar-list">
+                <div class="radar-item">
+                  <span class="radar-item-label">价格竞争力</span>
+                  <div class="radar-item-bar"><i style="width:88%"></i></div>
+                  <span class="radar-item-value tabnum">88</span>
+                </div>
+                <div class="radar-item">
+                  <span class="radar-item-label">质量稳定性</span>
+                  <div class="radar-item-bar"><i style="width:95%"></i></div>
+                  <span class="radar-item-value tabnum">95</span>
+                </div>
+                <div class="radar-item">
+                  <span class="radar-item-label">交付准时性</span>
+                  <div class="radar-item-bar"><i style="width:92%"></i></div>
+                  <span class="radar-item-value tabnum">92</span>
+                </div>
+                <div class="radar-item">
+                  <span class="radar-item-label">服务响应</span>
+                  <div class="radar-item-bar"><i style="width:90%"></i></div>
+                  <span class="radar-item-value tabnum">90</span>
+                </div>
+                <div class="radar-item">
+                  <span class="radar-item-label">创新能力</span>
+                  <div class="radar-item-bar"><i class="warn" style="width:75%"></i></div>
+                  <span class="radar-item-value tabnum warn">75</span>
+                </div>
+                <div class="radar-item">
+                  <span class="radar-item-label">风险控制</span>
+                  <div class="radar-item-bar"><i style="width:96%"></i></div>
+                  <span class="radar-item-value tabnum">96</span>
+                </div>
+                <div class="radar-note">加权方式：成本 30% / 质量 25% / 交期 20% / 服务 15% / 风险 10%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: KPI + Trend -->
+          <div class="card">
+            <div class="chd">
+              <div class="cht">合作业绩</div>
+              <span class="chd-sub">2025-04 至 2026-03，近 12 个月</span>
+            </div>
+            <div class="kpi-row-compact">
+              <div class="kpi-compact">
+                <div class="kpi-compact-label">累计订单</div>
+                <div class="kpi-compact-value tabnum">47<small>单</small></div>
+                <div class="kpi-compact-sub tabnum">同比 +12 单</div>
+              </div>
+              <div class="kpi-compact">
+                <div class="kpi-compact-label">累计金额</div>
+                <div class="kpi-compact-value tabnum">¥18.6<small>M</small></div>
+                <div class="kpi-compact-sub tabnum">同比 +¥3.2M</div>
+              </div>
+              <div class="kpi-compact">
+                <div class="kpi-compact-label">按时交付率</div>
+                <div class="kpi-compact-value tabnum">96.4<small>%</small></div>
+                <div class="kpi-compact-sub tabnum">同比 ↑ 2.3pp</div>
+              </div>
+              <div class="kpi-compact">
+                <div class="kpi-compact-label">退货率</div>
+                <div class="kpi-compact-value tabnum">0.8<small>%</small></div>
+                <div class="kpi-compact-sub tabnum">同比 ↓ 0.4pp</div>
+              </div>
+            </div>
+
+            <!-- Mini trend chart -->
+            <div class="trend-chart">
+              <svg viewBox="0 0 580 180" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+                <!-- Background grid lines -->
+                <line x1="40" y1="20" x2="565" y2="20" stroke="#F3F4F6" stroke-width="1"/>
+                <line x1="40" y1="60" x2="565" y2="60" stroke="#F3F4F6" stroke-width="1"/>
+                <line x1="40" y1="100" x2="565" y2="100" stroke="#F3F4F6" stroke-width="1"/>
+                <line x1="40" y1="140" x2="565" y2="140" stroke="#F3F4F6" stroke-width="1"/>
+
+                <!-- Y axis labels -->
+                <text x="35" y="24" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">220</text>
+                <text x="35" y="64" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">170</text>
+                <text x="35" y="104" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">120</text>
+                <text x="35" y="144" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">70</text>
+                <text x="570" y="24" text-anchor="start" fill="#9CA3AF" font-size="9" font-family="'Noto Sans SC', sans-serif">万元</text>
+
+                <!-- Data: 120, 95, 110, 142, 168, 135, 180, 210, 165, 145, 188, 198
+                     Map: min=70, max=220, range=150
+                     Y: 140 - (val-70)/150 * 120
+                     X: 40 + i * 47.7 (i=0..11) -->
+                <!-- 120→100  95→120  110→108  142→82.4  168→61.6  135→88
+                     180→52  210→28  165→64  145→80  188→45.6  198→37.6 -->
+
+                <!-- Area fill -->
+                <polygon points="40,100 87.7,120 135.4,108 183.1,82.4 230.8,61.6 278.5,88 326.2,52 373.9,28 421.6,64 469.3,80 517,45.6 564.7,37.6 564.7,140 40,140"
+                         fill="#2563EB" fill-opacity="0.06"/>
+
+                <!-- Line -->
+                <polyline points="40,100 87.7,120 135.4,108 183.1,82.4 230.8,61.6 278.5,88 326.2,52 373.9,28 421.6,64 469.3,80 517,45.6 564.7,37.6"
+                          fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round"/>
+
+                <!-- Data points -->
+                <circle cx="40" cy="100" r="3" fill="#2563EB"/>
+                <circle cx="87.7" cy="120" r="3" fill="#2563EB"/>
+                <circle cx="135.4" cy="108" r="3" fill="#2563EB"/>
+                <circle cx="183.1" cy="82.4" r="3" fill="#2563EB"/>
+                <circle cx="230.8" cy="61.6" r="3" fill="#2563EB"/>
+                <circle cx="278.5" cy="88" r="3" fill="#2563EB"/>
+                <circle cx="326.2" cy="52" r="3" fill="#2563EB"/>
+                <circle cx="373.9" cy="28" r="3" fill="#2563EB"/>
+                <circle cx="421.6" cy="64" r="3" fill="#2563EB"/>
+                <circle cx="469.3" cy="80" r="3" fill="#2563EB"/>
+                <circle cx="517" cy="45.6" r="3" fill="#2563EB"/>
+                <circle cx="564.7" cy="37.6" r="3" fill="#2563EB"/>
+
+                <!-- X axis labels -->
+                <text x="40" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">04</text>
+                <text x="87.7" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">05</text>
+                <text x="135.4" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">06</text>
+                <text x="183.1" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">07</text>
+                <text x="230.8" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">08</text>
+                <text x="278.5" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">09</text>
+                <text x="326.2" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">10</text>
+                <text x="373.9" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">11</text>
+                <text x="421.6" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">12</text>
+                <text x="469.3" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">01</text>
+                <text x="517" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">02</text>
+                <text x="564.7" y="158" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="'Noto Sans SC', sans-serif">03</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 3: Timeline -->
+          <div class="card tl-card">
+            <div class="chd">
+              <div class="cht">合作时间轴</div>
+              <span class="chd-sub">近 12 个月关键事件</span>
+            </div>
+            <div class="tl-scroll-wrap">
+            <div class="tl-scroll">
+
+              <!-- 1 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2026-03-12</span>
+                    <span class="tag tag-b tl-type">询价</span>
+                  </div>
+                  <div class="tl-title">询价单 XJ-2026-03-0287 已采纳报价</div>
+                  <div class="tl-desc">50ml 玻璃圆瓶 30,000 件，¥285,000</div>
+                </div>
+              </div>
+
+              <!-- 2 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2026-02-28</span>
+                    <span class="tag tag-g tl-type">订单</span>
+                  </div>
+                  <div class="tl-title">订单 DD-2026-02-0398 完成验收</div>
+                  <div class="tl-desc">按时交付率 100%，质量评分 95</div>
+                </div>
+              </div>
+
+              <!-- 3 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2026-01-20</span>
+                    <span class="tag tag-p tl-type">评级</span>
+                  </div>
+                  <div class="tl-title">完成 2025 年度供应商评级</div>
+                  <div class="tl-desc">综合得分 91.2 → 92.5（↑ 1.3），保持 A 级战略供应商</div>
+                </div>
+              </div>
+
+              <!-- 4 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2025-12-15</span>
+                    <span class="tag tag-b tl-type">合同</span>
+                  </div>
+                  <div class="tl-title">续签 2026 年度战略合作合同</div>
+                  <div class="tl-desc">HT-2025-12-0089，合同金额 ¥3,800,000</div>
+                </div>
+              </div>
+
+              <!-- 5 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2025-11-08</span>
+                    <span class="tag tag-o tl-type">质量</span>
+                  </div>
+                  <div class="tl-title">到货质量异议（已闭环）</div>
+                  <div class="tl-desc">批次 #2025110803 玻璃壁厚偏差 0.2mm，经协商更换 8% 数量</div>
+                </div>
+              </div>
+
+              <!-- 6 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2025-09-22</span>
+                    <span class="tag tag-p tl-type">创新</span>
+                  </div>
+                  <div class="tl-title">新工艺联合开发</div>
+                  <div class="tl-desc">磨砂工艺良品率从 92% 提升至 97%</div>
+                </div>
+              </div>
+
+              <!-- 7 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                  </div>
+                  <div class="tl-line"></div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2025-07-10</span>
+                    <span class="tag tag-b tl-type">询价</span>
+                  </div>
+                  <div class="tl-title">首次中标 30ml 滴管精华瓶询价</div>
+                  <div class="tl-desc">AI 推荐采纳，综合得分领先第 2 名 2.8 分</div>
+                </div>
+              </div>
+
+              <!-- 8 -->
+              <div class="tl-item">
+                <div class="tl-dot-wrap">
+                  <div class="tl-dot gray">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                </div>
+                <div class="tl-body">
+                  <div class="tl-meta">
+                    <span class="tl-date tabnum">2025-04-15</span>
+                    <span class="tag tag-d tl-type">合作</span>
+                  </div>
+                  <div class="tl-title">起始合作</div>
+                  <div class="tl-desc">首份合同 HT-2025-04-0033，金额 ¥1,200,000</div>
+                </div>
+              </div>
+
+            </div>
+            </div><!-- /tl-scroll-wrap -->
+            <div style="padding:0 16px 12px;flex-shrink:0;">
+              <button class="btn bt">查看完整时间轴（共 156 条事件）→</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ===== Right Column ===== -->
+        <div class="col-right">
+
+          <!-- Card 1: AI Smart Labels -->
+          <div class="card">
+            <div class="chd">
+              <div class="cht">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 19l1 3 1-3 3-1-3-1-1-3-1 3-3 1 3 1z"/><path d="M19 13l1 2 1-2 2-1-2-1-1-2-1 2-2 1 2 1z"/></svg>
+                AI 智能标签
+              </div>
+              <span class="chd-sub">基于 30+ 维度自动生成</span>
+            </div>
+            <div class="label-cloud">
+              <div class="label-section-title">核心标签</div>
+              <div class="core-labels">
+                <span class="core-label blue">战略合作型 <span class="conf">96%</span></span>
+                <span class="core-label blue">价格敏感型 <span class="conf">91%</span></span>
+                <span class="core-label green">交期稳定型 <span class="conf">94%</span></span>
+                <span class="core-label purple">创新主动型 <span class="conf">78%</span></span>
+              </div>
+              <div class="label-section-title">补充标签</div>
+              <div class="aux-labels">
+                <span class="aux-label">长三角</span>
+                <span class="aux-label">玻璃制造</span>
+                <span class="aux-label">化妆品行业</span>
+                <span class="aux-label">中型企业</span>
+                <span class="aux-label">国资背景</span>
+                <span class="aux-label">ISO 9001 认证</span>
+                <span class="aux-label">出口型</span>
+                <span class="aux-label">大客户依赖度低</span>
+                <span class="aux-label">季节性波动小</span>
+                <span class="aux-label">财务健康</span>
+                <span class="aux-label">自有模具</span>
+                <span class="aux-label">配合度高</span>
+              </div>
+              <div class="ai-meta">标签由 supplier-profile-engine v1.8 基于 30+ 维度生成 · 03-15 04:20 更新 · 本月新增 2 项：「创新主动型」「配合度高」</div>
+            </div>
+          </div>
+
+          <!-- Card 2: Risk Monitoring -->
+          <div class="card">
+            <div class="chd">
+              <div class="cht">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                风险监测
+              </div>
+              <span class="chd-sub">实时舆情 / 工商 / 司法监测</span>
+            </div>
+            <div class="risk-body">
+              <div class="risk-row">
+                <svg class="risk-icon ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+                <span class="risk-label">工商风险</span>
+                <div>
+                  <div class="risk-status ok">✓ 无异常</div>
+                </div>
+              </div>
+              <div class="risk-row">
+                <svg class="risk-icon warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span class="risk-label">司法风险</span>
+                <div>
+                  <div class="risk-status warn">⚠ 1 项关注</div>
+                  <div class="risk-detail">2025-08 一起合同纠纷，二审已胜诉</div>
+                </div>
+              </div>
+              <div class="risk-row">
+                <svg class="risk-icon ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+                <span class="risk-label">舆情风险</span>
+                <div>
+                  <div class="risk-status ok">✓ 近 30 天无负面</div>
+                </div>
+              </div>
+              <div class="risk-meta">接入企查查 + 天眼查 + 全网舆情监测 · 自动 24h 刷新 · 上次 03-15 02:00</div>
+            </div>
+          </div>
+
+          <!-- Card 3: Contracts & Orders -->
+          <div class="card">
+            <div class="chd">
+              <div class="cht">进行中合同 / 近期订单</div>
+            </div>
+            <div class="co-body">
+              <div class="co-section-label">进行中合同</div>
+              <div class="co-row">
+                <span class="tag tag-b tl-type" style="font-size:10.5px;">合同</span>
+                <span class="co-id">HT-2025-12-0089</span>
+                <span class="co-title">战略合作合同</span>
+                <span class="co-amount tabnum">¥3,800,000</span>
+                <span class="co-extra">剩余 274 天</span>
+                <span class="co-detail-btn">详情</span>
+              </div>
+              <div class="co-row">
+                <span class="tag tag-b tl-type" style="font-size:10.5px;">合同</span>
+                <span class="co-id">HT-2025-09-0042</span>
+                <span class="co-title">模具研发合作合同</span>
+                <span class="co-amount tabnum">¥580,000</span>
+                <span class="co-extra">剩余 192 天</span>
+                <span class="co-detail-btn">详情</span>
+              </div>
+
+              <div class="co-divider"></div>
+              <div class="co-section-label">近期订单</div>
+              <div class="co-row">
+                <span class="tag tag-b tl-type" style="font-size:10.5px;">
+                  <span class="tag-dot"></span>采购中
+                </span>
+                <span class="co-id">DD-2026-03-0445</span>
+                <span class="co-title" style="color:var(--txt2);">50ml 透明玻璃圆瓶（含磨砂工艺）</span>
+                <span class="co-amount tabnum">¥285,000</span>
+                <span class="co-extra">03-12 创建</span>
+              </div>
+              <div class="co-row">
+                <span class="tag tag-g tl-type" style="font-size:10.5px;">
+                  <span class="tag-dot"></span>已完成
+                </span>
+                <span class="co-id">DD-2026-02-0398</span>
+                <span class="co-title" style="color:var(--txt2);">30ml 滴管精华瓶</span>
+                <span class="co-amount tabnum">¥168,500</span>
+                <span class="co-extra">02-15 创建</span>
+              </div>
+              <div class="co-row">
+                <span class="tag tag-g tl-type" style="font-size:10.5px;">
+                  <span class="tag-dot"></span>已完成
+                </span>
+                <span class="co-id">DD-2026-01-0271</span>
+                <span class="co-title" style="color:var(--txt2);">100ml 喷雾瓶（配 18mm 泵头）</span>
+                <span class="co-amount tabnum">¥420,000</span>
+                <span class="co-extra">01-08 创建</span>
+              </div>
+              <div class="co-footer">
+                <button class="btn bt">查看全部订单（本年 47 单）→</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div><!-- /profile-grid -->
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+</body>
+</html>

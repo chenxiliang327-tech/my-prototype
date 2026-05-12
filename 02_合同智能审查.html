@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>合同智能审查 · ERP采购管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pri: #2563EB;
+    --pri-l: #EFF6FF;
+    --pri-soft: #DBE7FB;
+    --pri-d: #1D4ED8;
+    --pri-deep: #1E3A8A;
+
+    --green: #16A34A; --green-l: #DCFCE7; --green-d: #166534;
+    --amber: #EA580C; --amber-l: #FFF7ED; --amber-d: #9A3412;
+    --red:   #DC2626; --red-l:   #FEF2F2; --red-d:   #991B1B;
+    --gold:  #D97706;
+
+    --txt1: #111827;
+    --txt2: #4B5563;
+    --txt3: #6B7280;
+    --txt4: #9CA3AF;
+
+    --border: #E5E7EB;
+    --border-l: #F3F4F6;
+    --bg: #F3F6FB;
+    --bg-soft: #F9FAFB;
+
+    --sb-bg: #161B27;
+    --sb-bg-deep: #0F131C;
+    --sb-hover: #1E2435;
+    --sb-active: #252D40;
+    --sb-txt: rgba(255,255,255,0.58);
+    --sb-txt-h: rgba(255,255,255,0.88);
+    --sb-txt-a: #fff;
+    --sb-txt-dim: rgba(255,255,255,0.35);
+    --sb-border: rgba(255,255,255,0.07);
+
+    --shc: 0 1px 3px rgba(17,24,39,0.06), 0 1px 2px rgba(17,24,39,0.04);
+    --shm: 0 4px 12px rgba(17,24,39,0.06), 0 2px 4px rgba(17,24,39,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    color: var(--txt1);
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .tabnum { font-variant-numeric: tabular-nums; }
+
+  /* ============ Layout ============ */
+  .app { display: flex; height: 100vh; min-width: 1280px; overflow: hidden; }
+  .sidebar {
+    width: 192px; flex-shrink: 0;
+    background: var(--sb-bg);
+    display: flex; flex-direction: column;
+    height: 100vh;
+  }
+  .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ============ Sidebar ============ */
+  .sb-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .sb-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--pri); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .sb-logo-text { display: flex; flex-direction: column; min-width: 0; }
+  .sb-logo-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .sb-logo-sub { font-size: 10.5px; color: var(--sb-txt); margin-top: 2px; }
+
+  .sb-menu { flex: 1; overflow-y: auto; padding: 10px 0 16px; }
+  .sb-menu::-webkit-scrollbar { width: 0; }
+
+  .sb-section-label {
+    font-size: 10.5px; color: var(--sb-txt-dim);
+    padding: 10px 16px 6px; letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 500;
+  }
+  .sb-parent {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; cursor: pointer;
+    color: var(--sb-txt); font-size: 13px; font-weight: 500;
+    transition: all 0.15s; user-select: none;
+  }
+  .sb-parent:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-parent.open { color: var(--sb-txt-h); }
+  .sb-parent.active { background: var(--pri); color: #fff; border-radius: 6px; }
+  .sb-parent-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.65; }
+  .sb-parent.open .sb-parent-icon, .sb-parent:hover .sb-parent-icon, .sb-parent.active .sb-parent-icon { opacity: 1; }
+  .sb-parent-label { flex: 1; }
+  .sb-arrow { font-size: 11px; color: inherit; transition: transform 0.2s; flex-shrink: 0; }
+  .sb-parent.open .sb-arrow { transform: rotate(90deg); }
+
+  .sb-children { overflow: hidden; }
+  .sb-child {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px 7px 44px; font-size: 12.5px;
+    color: var(--sb-txt); cursor: pointer;
+    transition: all 0.15s; position: relative;
+  }
+  .sb-child::before {
+    content: ''; position: absolute;
+    left: 28px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+  }
+  .sb-child:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-child:hover::before { background: rgba(255,255,255,0.6); }
+  .sb-child.active {
+    background: var(--pri); border-radius: 6px; color: #fff; font-weight: 500;
+  }
+  .sb-child.active::before {
+    background: var(--pri); box-shadow: 0 0 8px rgba(37,99,235,0.6);
+  }
+  .sb-child.active::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: transparent;
+  }
+
+  /* ============ Topbar ============ */
+  .topbar {
+    height: 50px; background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 18px; flex-shrink: 0;
+  }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--txt3);
+  }
+  .breadcrumb .sep { color: var(--txt4); }
+  .breadcrumb .current { color: var(--txt1); font-weight: 600; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--txt3);
+    font-size: 12.5px; cursor: pointer;
+    margin-right: 8px; width: 220px;
+  }
+  .topbar-search:hover { border-color: var(--pri); color: var(--txt2); }
+  .kbd {
+    display: inline-flex; align-items: center;
+    padding: 1px 5px; background: #fff;
+    border: 1px solid var(--border); border-radius: 3px;
+    font-size: 10.5px; color: var(--txt3);
+    font-family: 'SF Mono', 'Menlo', monospace;
+    margin-left: auto;
+  }
+  .topbar-icon-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px; cursor: pointer; color: var(--txt3);
+    position: relative;
+  }
+  .topbar-icon-btn:hover { background: var(--bg); color: var(--txt1); }
+  .topbar-badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    background: var(--red); border-radius: 50%;
+  }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 14px; margin-left: 6px;
+    border-left: 1px solid var(--border);
+    height: 32px; cursor: pointer; border-radius: 5px;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    background: var(--pri); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .avatar.purple { background: #7C3AED; }
+  .topbar-user-info { line-height: 1.2; white-space: nowrap; }
+  .topbar-user-name { font-size: 13px; font-weight: 600; }
+  .topbar-user-role { font-size: 10.5px; color: var(--txt3); margin-top: 1px; }
+
+  /* ============ Tags ============ */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    line-height: 18px; white-space: nowrap;
+  }
+  .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .tag-g  { background: var(--green-l); color: var(--green-d); }
+  .tag-r  { background: var(--red-l);   color: var(--red-d); }
+  .tag-o  { background: var(--amber-l); color: var(--amber-d); }
+  .tag-b  { background: var(--pri-l);   color: var(--pri-d); }
+  .tag-d  { background: var(--bg);      color: var(--txt3); }
+
+  /* Mini tag for inline use */
+  .mini-tag {
+    display: inline-flex; align-items: center;
+    padding: 1px 7px; border-radius: 9px;
+    font-size: 10.5px; font-weight: 700;
+    line-height: 14px; white-space: nowrap;
+  }
+  .mini-tag-g { background: var(--green-l); color: var(--green-d); }
+  .mini-tag-r { background: var(--red-l); color: var(--red-d); }
+  .mini-tag-o { background: var(--amber-l); color: var(--amber-d); }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 30px; padding: 0 13px; border-radius: 5px;
+    font-size: 13px; font-weight: 600; border: none;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .bp { background: var(--pri); color: #fff; }
+  .bp:hover { background: var(--pri-d); }
+  .bo { background: #fff; color: var(--txt2); border: 1px solid var(--border); }
+  .bo:hover { color: var(--pri); border-color: var(--pri); }
+  .bt { background: transparent; color: var(--pri); padding: 0 6px; height: 26px; font-size: 12.5px; }
+  .bt:hover { color: var(--pri-d); text-decoration: underline; }
+  .bs { height: 26px; font-size: 12px; padding: 0 10px; border-radius: 4px; }
+  .bl { height: 34px; padding: 0 18px; font-size: 13.5px; }
+
+  /* ============ Card ============ */
+  .card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+  }
+  .chd {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .cht {
+    font-size: 14px; font-weight: 700; color: var(--txt1);
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .badge-num {
+    background: var(--bg); color: var(--txt3);
+    font-size: 11px; font-weight: 600;
+    padding: 0 7px; border-radius: 10px;
+    line-height: 17px; height: 18px;
+    display: inline-flex; align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ============ Content area — 3-column ============ */
+  .content {
+    padding: 14px 18px;
+    flex: 1; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  /* Contract top info bar */
+  .contract-info-bar {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 12px; flex-shrink: 0;
+  }
+  .contract-info-left {
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0; flex: 1;
+  }
+  .contract-id {
+    display: inline-flex; align-items: center;
+    background: var(--bg); color: var(--txt2);
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 3px;
+    border: 1px solid var(--border);
+    font-family: 'SF Mono', 'Menlo', monospace;
+    white-space: nowrap;
+  }
+  .contract-title {
+    font-size: 14px; font-weight: 700;
+    color: var(--txt1); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .contract-info-right {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 12px; color: var(--txt3);
+    flex-shrink: 0; font-weight: 500;
+  }
+  .contract-info-right .sep { color: var(--txt4); margin: 0 2px; }
+  .contract-info-right strong { color: var(--txt1); font-weight: 600; }
+  .contract-info-right .amount { color: var(--pri); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 3-column layout */
+  .three-col {
+    display: grid;
+    grid-template-columns: 52fr 27fr 21fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .col-contract, .col-ai, .col-review {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .col-contract::-webkit-scrollbar,
+  .col-ai::-webkit-scrollbar,
+  .col-review::-webkit-scrollbar {
+    width: 4px;
+  }
+  .col-contract::-webkit-scrollbar-thumb,
+  .col-ai::-webkit-scrollbar-thumb,
+  .col-review::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  /* ============ Column 1: Contract Text ============ */
+  .contract-body {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 28px 32px;
+  }
+  .contract-main-title {
+    font-size: 16px; font-weight: 700;
+    color: var(--txt1); text-align: center;
+    line-height: 1.5; margin: 0 0 24px;
+  }
+  .contract-section { margin-bottom: 20px; }
+  .contract-section-title {
+    font-size: 13.5px; font-weight: 700;
+    color: var(--txt1); margin: 0 0 8px;
+    line-height: 1.5;
+  }
+  .contract-para {
+    font-size: 13px; line-height: 1.75;
+    color: var(--txt2); margin: 0 0 10px;
+  }
+
+  /* Risk highlight: HIGH */
+  .risk-high {
+    background: var(--red-l);
+    border: 1.5px solid var(--red);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 8px 0 10px;
+    position: relative;
+  }
+  .risk-high .contract-para { margin: 0; color: var(--txt2); }
+  .risk-label-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .risk-label-left {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .risk-icon-red {
+    width: 14px; height: 14px; color: var(--red);
+    flex-shrink: 0;
+  }
+  .risk-tag-red {
+    display: inline-flex; align-items: center;
+    background: var(--red-l); color: var(--red-d);
+    border: 1px solid #FCA5A5;
+    font-size: 10.5px; font-weight: 700;
+    padding: 1px 7px; border-radius: 9px;
+    line-height: 14px;
+  }
+  .risk-ai-mark {
+    font-size: 10.5px; color: var(--txt4);
+    font-weight: 500;
+  }
+  .risk-reason {
+    font-size: 11.5px; color: var(--red-d);
+    margin-top: 8px; font-weight: 500;
+    line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 5px;
+  }
+  .risk-reason svg { width: 12px; height: 12px; flex-shrink: 0; margin-top: 2px; }
+
+  /* Risk highlight: ATTENTION (yellow left border) */
+  .risk-attention {
+    border-left: 4px solid var(--amber);
+    padding: 10px 14px;
+    margin: 8px 0 10px;
+  }
+  .risk-attention .contract-para { margin: 0; }
+  .attn-label-row {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .attn-icon {
+    width: 14px; height: 14px; color: var(--amber);
+    flex-shrink: 0;
+  }
+  .risk-tag-amber {
+    display: inline-flex; align-items: center;
+    background: var(--amber-l); color: var(--amber-d);
+    border: 1px solid #FDBA74;
+    font-size: 10.5px; font-weight: 700;
+    padding: 1px 7px; border-radius: 9px;
+    line-height: 14px;
+  }
+  .attn-reason {
+    font-size: 11.5px; color: var(--amber-d);
+    margin-top: 6px; font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* Missing clause */
+  .missing-clause {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 20px;
+    background: var(--bg-soft);
+  }
+  .missing-clause-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--txt1);
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 10px;
+  }
+  .missing-clause-title svg { width: 15px; height: 15px; color: var(--red); }
+  .missing-clause-body {
+    font-size: 12.5px; color: var(--txt2);
+    line-height: 1.7;
+    background: #fff; border-radius: 6px;
+    padding: 12px; border: 1px solid var(--border-l);
+    margin-bottom: 10px;
+  }
+  .missing-clause-body .clause-ref {
+    color: var(--pri); font-weight: 600;
+  }
+
+  /* ============ Column 2: AI Summary ============ */
+  .ai-panel {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ai-hd {
+    padding: 12px 14px 0;
+    border-bottom: 1px solid var(--border-l);
+  }
+  .ai-hd-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ai-title {
+    font-size: 13.5px; font-weight: 700; color: var(--txt1);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-title-ico { width: 14px; height: 14px; color: var(--pri); }
+  .ai-conf {
+    font-size: 11px; color: var(--txt3);
+    font-variant-numeric: tabular-nums; font-weight: 500;
+  }
+  .ai-conf strong { color: var(--txt1); font-weight: 700; }
+
+  .ai-tabs {
+    display: flex; gap: 3px; margin-top: 10px;
+    background: var(--bg); padding: 2px; border-radius: 5px;
+  }
+  .ai-tab {
+    flex: 1; text-align: center; padding: 4px 0;
+    font-size: 12px; color: var(--txt3);
+    cursor: pointer; border-radius: 4px;
+    white-space: nowrap; font-weight: 600;
+    transition: all 0.12s;
+  }
+  .ai-tab.active {
+    background: #fff; color: var(--pri);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .ai-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 9px; padding: 8px 0 10px;
+    border-top: 1px dashed var(--border-l);
+    font-size: 11px; color: var(--txt3); font-weight: 500;
+  }
+
+  .ai-bd {
+    padding: 10px 14px 14px;
+    flex: 1; overflow-y: auto;
+  }
+  .ai-bd::-webkit-scrollbar { width: 3px; }
+  .ai-bd::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Clause item */
+  .clause-item {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; padding: 8px 0;
+    cursor: pointer; transition: background 0.12s;
+    border-radius: 4px;
+  }
+  .clause-item:hover { background: var(--bg-soft); margin: 0 -6px; padding: 8px 6px; }
+  .clause-item + .clause-item { border-top: 1px solid var(--border-l); }
+  .clause-item:hover + .clause-item { border-top-color: transparent; }
+  .clause-label {
+    font-size: 12.5px; font-weight: 600; color: var(--txt1);
+    line-height: 1.4;
+  }
+  .clause-value {
+    font-size: 11.5px; color: var(--txt3);
+    line-height: 1.45; margin-top: 2px; font-weight: 500;
+  }
+  .clause-right { flex-shrink: 0; }
+
+  .ai-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-l);
+    background: var(--bg-soft);
+  }
+
+  /* ============ Column 3: Review Panel ============ */
+  .review-panel {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  /* User info card */
+  .reviewer-card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc); padding: 14px;
+  }
+  .reviewer-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .reviewer-info { min-width: 0; flex: 1; }
+  .reviewer-name { font-size: 13px; font-weight: 700; color: var(--txt1); }
+  .reviewer-role { font-size: 11px; color: var(--txt3); margin-top: 1px; }
+  .reviewer-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0; background: var(--bg-soft);
+    border: 1px solid var(--border-l);
+    border-radius: 6px; overflow: hidden;
+  }
+  .reviewer-stat {
+    padding: 8px 10px; text-align: center;
+    border-right: 1px solid var(--border-l);
+  }
+  .reviewer-stat:last-child { border-right: none; }
+  .reviewer-stat-num {
+    font-size: 16px; font-weight: 700; color: var(--txt1);
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .reviewer-stat-label {
+    font-size: 10.5px; color: var(--txt3); margin-top: 3px; font-weight: 500;
+  }
+  .reviewer-stat-num.pass { color: var(--green); }
+  .reviewer-stat-num.reject { color: var(--red); }
+
+  /* Action card */
+  .action-card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc); padding: 14px;
+  }
+  .action-card-title {
+    font-size: 11px; font-weight: 600; color: var(--txt4);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .action-btns { display: flex; flex-direction: column; gap: 8px; }
+  .action-btns .btn { width: 100%; }
+
+  .quick-actions {
+    display: flex; flex-direction: column;
+    gap: 2px;
+  }
+  .quick-action-btn {
+    display: flex; align-items: center; gap: 5px;
+    background: transparent; color: var(--pri);
+    padding: 6px 6px; height: auto;
+    font-size: 12px; font-weight: 600;
+    border: none; cursor: pointer;
+    border-radius: 5px; font-family: inherit;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .quick-action-btn:hover { background: var(--pri-l); color: var(--pri-d); }
+  .quick-action-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  /* Risk confirm */
+  .risk-confirm-card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc); padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .risk-confirm-title {
+    font-size: 12px; font-weight: 700; color: var(--txt1);
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 10px;
+  }
+  .risk-confirm-title svg { width: 14px; height: 14px; color: var(--red); }
+
+  .checkbox-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 7px 0; font-size: 12px; color: var(--txt2);
+    line-height: 1.5;
+  }
+  .checkbox-row + .checkbox-row { border-top: 1px dashed var(--border-l); }
+  .checkbox-box {
+    width: 15px; height: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px; flex-shrink: 0;
+    margin-top: 1px; background: #fff;
+  }
+  .checkbox-row .ref { color: var(--red); font-weight: 600; }
+
+  .risk-confirm-hint {
+    font-size: 10.5px; color: var(--txt4);
+    margin-top: 8px; font-weight: 500;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .risk-confirm-hint svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+  .sign-row {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border-l);
+    font-size: 11px; color: var(--txt3);
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 500;
+  }
+  .sign-row svg { width: 12px; height: 12px; flex-shrink: 0; color: var(--txt4); }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============= Sidebar ============= -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">采</div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">ERP 采购管理系统</div>
+      </div>
+    </div>
+    <div class="sb-menu">
+      <div class="sb-section-label">业务</div>
+
+      <!-- 工作台 -->
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="sb-parent-label">工作台</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+        <span class="sb-parent-label">采购询价</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-parent open">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="sb-parent-label">采购合同</span>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-children">
+        <div class="sb-child">合同列表</div>
+        <div class="sb-child active">合同审查</div>
+        <div class="sb-child">合同模板</div>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M3 3h2l3 13h11l3-9H6"/></svg>
+        <span class="sb-parent-label">采购订单</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="sb-parent-label">自动化补货</span>
+      </div>
+
+      <div class="sb-section-label">资源</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="sb-parent-label">供应商管理</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        <span class="sb-parent-label">数据分析</span>
+      </div>
+
+      <div class="sb-section-label">系统</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="sb-parent-label">系统设置</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============= Main ============= -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>首页</span>
+        <span class="sep">/</span>
+        <span>采购合同</span>
+        <span class="sep">/</span>
+        <span class="current">合同审查</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>搜索单据 / 供应商</span>
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="topbar-icon-btn" title="帮助">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="topbar-icon-btn" title="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="topbar-badge"></span>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar purple">静</div>
+          <div class="topbar-user-info">
+            <div class="topbar-user-name">刘静</div>
+            <div class="topbar-user-role">法务部</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Contract Info Bar -->
+      <div class="contract-info-bar">
+        <div class="contract-info-left">
+          <span class="contract-id">HT-2026-03-0156</span>
+          <span class="contract-title">50ml 玻璃瓶年度战略采购合同</span>
+          <span class="tag tag-o"><span class="tag-dot"></span>待法务审核</span>
+        </div>
+        <div class="contract-info-right">
+          <span>起草人 <strong>王小敏</strong></span>
+          <span class="sep">·</span>
+          <span class="tabnum">2026-03-12</span>
+          <span class="sep">·</span>
+          <span class="amount">¥3,800,000</span>
+          <span class="sep">·</span>
+          <span>苏州金昇玻璃制品股份有限公司</span>
+        </div>
+      </div>
+
+      <!-- Three columns -->
+      <div class="three-col">
+
+        <!-- ============ Col 1: Contract Body ============ -->
+        <div class="col-contract">
+          <div class="contract-body">
+
+            <div class="contract-main-title">
+              华美日化集团有限公司<br>与<br>苏州金昇玻璃制品股份有限公司<br>战略采购合同
+            </div>
+
+            <div class="contract-para" style="text-align:center; margin-bottom:20px; color:var(--txt3); font-size:12px;">
+              合同编号：HT-2026-03-0156 &nbsp;&nbsp;|&nbsp;&nbsp; 签订日期：2026 年 03 月 __ 日
+            </div>
+
+            <!-- 一、合同主体 -->
+            <div class="contract-section">
+              <div class="contract-section-title">一、合同主体</div>
+              <div class="contract-para">甲方（采购方）：华美日化集团有限公司，统一社会信用代码：91310000XXXXXXXX，注册地址：上海市徐汇区宜山路 700 号。</div>
+              <div class="contract-para">乙方（供应方）：苏州金昇玻璃制品股份有限公司，统一社会信用代码：91320500YYYYYYYY，注册地址：苏州市吴中区胥口镇工业园区 88 号。</div>
+              <div class="contract-para">甲乙双方本着平等互利、诚实信用的原则，经友好协商，就甲方向乙方采购包装玻璃瓶相关事宜达成如下协议：</div>
+            </div>
+
+            <!-- 二、采购标的 -->
+            <div class="contract-section">
+              <div class="contract-section-title">二、采购标的</div>
+              <div class="contract-para">2.1 产品名称：50ml 透明玻璃圆瓶（含磨砂工艺），产品规格详见附件一《产品技术规格书》。</div>
+              <div class="contract-para">2.2 采购数量：每月 30,000 件，合同期限内总计不少于 360,000 件。甲方可根据实际需求在 ±15% 范围内调整月度采购数量，提前 15 个工作日书面通知乙方。</div>
+              <div class="contract-para">2.3 产品用途：甲方系列化妆品包装瓶，包括但不限于精华液、爽肤水等护肤品类。</div>
+            </div>
+
+            <!-- 三、价格条款 -->
+            <div class="contract-section">
+              <div class="contract-section-title">三、价格条款</div>
+              <div class="contract-para">3.1 单价：人民币 ¥9.50 元 / 件（含增值税 13%），该价格包含模具摊销费、表面磨砂处理费、内壁质检费。</div>
+              <div class="contract-para">3.2 合同总金额：人民币 ¥3,800,000 元（大写：叁佰捌拾万元整），以实际交付数量按月结算。</div>
+              <div class="contract-para">3.3 价格调整：合同期内，若主要原材料（硅砂、纯碱）价格波动超过 10%，双方可协商调价，但调幅不超过 5%。</div>
+            </div>
+
+            <!-- 四、付款方式 — HIGH RISK -->
+            <div class="contract-section">
+              <div class="contract-section-title">四、付款方式</div>
+              <div class="contract-para">4.1 付款币种：人民币（CNY），通过银行转账方式支付至乙方指定账户。</div>
+
+              <div class="risk-high">
+                <div class="risk-label-row">
+                  <div class="risk-label-left">
+                    <svg class="risk-icon-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span class="risk-tag-red">高风险</span>
+                  </div>
+                  <span class="risk-ai-mark">AI 已标记</span>
+                </div>
+                <div class="contract-para">4.2 乙方须在合同签订后 7 日内开具发票，甲方在收到发票后 <strong style="color:var(--red);">90 个工作日</strong>内付清款项。每月交付后，乙方应在 5 个工作日内提交当月对账单。</div>
+                <div class="risk-reason">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                  风险说明：90 工作日付款周期远超行业标准 30-60 天，可能导致供应商资金链压力，影响供货稳定性
+                </div>
+              </div>
+
+              <div class="contract-para">4.3 甲方有权在付款前扣除因产品质量问题产生的赔偿金额。</div>
+            </div>
+
+            <!-- 五、交付条款 -->
+            <div class="contract-section">
+              <div class="contract-section-title">五、交付条款</div>
+              <div class="contract-para">5.1 交付方式：由乙方负责运输至甲方指定仓库（上海市青浦区华新镇物流园 3 号库），运费由乙方承担。</div>
+              <div class="contract-para">5.2 交付时间：乙方应在接到甲方书面订单确认后 18 个工作日内完成交付。</div>
+              <div class="contract-para">5.3 验收标准：甲方收货后 5 个工作日内完成质量检验。抽检比例为 5%，合格率须达到 98% 以上。不合格产品由乙方负责补发或退换，相关运费由乙方承担。</div>
+            </div>
+
+            <!-- 六、质量标准 -->
+            <div class="contract-section">
+              <div class="contract-section-title">六、质量标准</div>
+              <div class="contract-para">6.1 产品须符合国家标准 GB/T 24267-2009《化妆品包装用玻璃瓶》的全部技术要求。</div>
+              <div class="contract-para">6.2 质保期为交付之日起 12 个月。质保期内因产品自身质量缺陷导致的损失，由乙方承担全部责任。</div>
+              <div class="contract-para">6.3 乙方应在首批交付前提供第三方质检报告（CMA 认证机构出具）。</div>
+            </div>
+
+            <!-- 七、违约责任 — HIGH RISK -->
+            <div class="contract-section">
+              <div class="contract-section-title">七、违约责任</div>
+              <div class="contract-para">7.1 延期交货：乙方每延迟一日，须按该批次订单金额的 0.5% 向甲方支付违约金。延迟超过 15 日的，甲方有权解除合同。</div>
+
+              <div class="risk-high">
+                <div class="risk-label-row">
+                  <div class="risk-label-left">
+                    <svg class="risk-icon-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span class="risk-tag-red">高风险</span>
+                  </div>
+                  <span class="risk-ai-mark">AI 已标记</span>
+                </div>
+                <div class="contract-para">7.2 任何一方违约的，违约方应赔偿对方的直接损失，但赔偿总额<strong style="color:var(--red);">不超过合同金额的 5%</strong>。</div>
+                <div class="risk-reason">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                  风险说明：违约赔偿上限仅 5%（¥190,000），远低于标准模板的 20%，对甲方权益保障不足
+                </div>
+              </div>
+
+              <div class="contract-para">7.3 甲方未按约定付款的，每逾期一日按应付款项的 0.05% 支付滞纳金。</div>
+            </div>
+
+            <!-- 八、知识产权 — ATTENTION -->
+            <div class="contract-section">
+              <div class="contract-section-title">八、知识产权</div>
+              <div class="contract-para">8.1 乙方保证所提供的产品不侵犯任何第三方的知识产权。如因此引发诉讼或纠纷，乙方应承担全部责任。</div>
+
+              <div class="risk-attention">
+                <div class="attn-label-row">
+                  <svg class="attn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  <span class="risk-tag-amber">待关注</span>
+                </div>
+                <div class="contract-para">8.2 乙方为甲方定制开发的模具，知识产权归<strong style="color:var(--amber);">双方共有</strong>。</div>
+                <div class="attn-reason">偏离标准模板 — 标准模板要求甲方定制模具知识产权归甲方独有</div>
+              </div>
+            </div>
+
+            <!-- 九、保密条款 — ATTENTION -->
+            <div class="contract-section">
+              <div class="contract-section-title">九、保密条款</div>
+              <div class="contract-para">9.1 双方应对在合同履行过程中知悉的对方商业秘密、技术信息、客户资料等保密信息予以严格保密，未经对方书面同意，不得向第三方披露。</div>
+
+              <div class="risk-attention">
+                <div class="attn-label-row">
+                  <svg class="attn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  <span class="risk-tag-amber">待关注</span>
+                </div>
+                <div class="contract-para">9.2 保密期限为合同终止后 <strong style="color:var(--amber);">2 年</strong>。</div>
+                <div class="attn-reason">偏离标准模板 — 标准模板保密期限为 3 年，建议延长至 3 年</div>
+              </div>
+
+              <div class="contract-para">9.3 违反保密义务的，违约方应赔偿因此给对方造成的全部损失。</div>
+            </div>
+
+            <!-- 十、争议解决 — HIGH RISK -->
+            <div class="contract-section">
+              <div class="contract-section-title">十、争议解决</div>
+              <div class="contract-para">10.1 本合同的签订、履行、变更、解除和终止均适用中华人民共和国法律。</div>
+
+              <div class="risk-high">
+                <div class="risk-label-row">
+                  <div class="risk-label-left">
+                    <svg class="risk-icon-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span class="risk-tag-red">高风险</span>
+                  </div>
+                  <span class="risk-ai-mark">AI 已标记</span>
+                </div>
+                <div class="contract-para">10.2 因本合同产生的争议，提交<strong style="color:var(--red);">苏州市仲裁委员会</strong>仲裁解决。</div>
+                <div class="risk-reason">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                  风险说明：仲裁地约定为乙方所在地（苏州），对甲方（上海）不利，标准模板约定为上海仲裁委员会
+                </div>
+              </div>
+            </div>
+
+            <!-- 十一、合同期限 -->
+            <div class="contract-section">
+              <div class="contract-section-title">十一、合同期限</div>
+              <div class="contract-para">11.1 本合同有效期为 12 个月，自双方签字盖章之日起生效。</div>
+              <div class="contract-para">11.2 合同期满前 30 日，如双方未书面提出终止，合同自动续期 6 个月。</div>
+            </div>
+
+            <!-- 十二、其他 -->
+            <div class="contract-section">
+              <div class="contract-section-title">十二、其他</div>
+              <div class="contract-para">12.1 本合同一式四份，甲乙双方各执两份，具有同等法律效力。</div>
+              <div class="contract-para">12.2 本合同未尽事宜，由双方另行协商并签订补充协议。补充协议与本合同具有同等法律效力。</div>
+              <div class="contract-para">12.3 本合同附件为本合同不可分割的组成部分。附件包括：（一）产品技术规格书；（二）质量检验标准；（三）价格明细表。</div>
+            </div>
+
+            <!-- 签署区 -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:28px; padding-top:20px; border-top:1px solid var(--border);">
+              <div>
+                <div style="font-size:13px; font-weight:600; color:var(--txt1); margin-bottom:20px;">甲方（盖章）：</div>
+                <div style="font-size:12px; color:var(--txt3); margin-bottom:12px;">法定代表人 / 授权代表：___________</div>
+                <div style="font-size:12px; color:var(--txt3);">日期：2026 年 __ 月 __ 日</div>
+              </div>
+              <div>
+                <div style="font-size:13px; font-weight:600; color:var(--txt1); margin-bottom:20px;">乙方（盖章）：</div>
+                <div style="font-size:12px; color:var(--txt3); margin-bottom:12px;">法定代表人 / 授权代表：___________</div>
+                <div style="font-size:12px; color:var(--txt3);">日期：2026 年 __ 月 __ 日</div>
+              </div>
+            </div>
+
+            <!-- Missing Clause -->
+            <div class="missing-clause">
+              <div class="missing-clause-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                AI 检测到 1 项关键条款缺失
+              </div>
+              <div class="missing-clause-body">
+                建议补充 <span class="clause-ref">【不可抗力】</span> 条款（标准模板第 13 条）：<br><br>
+                因不可抗力造成本合同不能履行或不能完全履行的，遭受不可抗力的一方应在不可抗力事件发生后 5 个工作日内书面通知对方，并在 15 日内提供相关证明文件。双方互不承担违约责任，但应采取一切合理措施减少损失……
+              </div>
+              <button class="btn bo bs">插入到第十二章后</button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============ Col 2: AI Summary ============ -->
+        <div class="col-ai">
+          <div class="ai-panel">
+
+            <div class="ai-hd">
+              <div class="ai-hd-row">
+                <div class="ai-title">
+                  <svg class="ai-title-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2H22l-6 4.8 2.4 7.2L12 16l-6.4 5.2 2.4-7.2-6-4.8h7.6z"/></svg>
+                  AI 智能摘要
+                </div>
+              </div>
+              <div style="font-size:11px; color:var(--txt3); margin-top:5px; font-weight:500; line-height:1.5;">
+                基于 GPT-4 + 标准模板规则引擎，识别置信度 <strong style="color:var(--txt1);">96.2%</strong>
+              </div>
+
+              <div class="ai-tabs">
+                <div class="ai-tab active" data-tab="tab-clauses" onclick="switchTab(this)">关键条款 15</div>
+                <div class="ai-tab" data-tab="tab-risks" onclick="switchTab(this)">风险点 6</div>
+                <div class="ai-tab" data-tab="tab-summary" onclick="switchTab(this)">一页摘要</div>
+              </div>
+
+              <div class="ai-meta">
+                <span>模型 contract-llm v2.1</span>
+                <span>03-13 更新 · 耗时 8.2s</span>
+              </div>
+            </div>
+
+            <div class="ai-bd">
+
+              <!-- Tab 1: 关键条款 -->
+              <div class="tab-panel" id="tab-clauses">
+
+              <!-- 15 key clauses -->
+              <div class="clause-item">
+                <div><div class="clause-label">1. 合同金额</div><div class="clause-value">¥3,800,000</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">2. 合同期限</div><div class="clause-value">12 个月</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">3. 采购标的</div><div class="clause-value">50ml 透明玻璃圆瓶（磨砂）/ 30,000 件 / 月</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">4. 单价</div><div class="clause-value">¥9.50 / 件（与询价定标一致）</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">5. 付款方式</div><div class="clause-value">开票后 90 工作日 — 远超行业标准</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-r">高风险</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">6. 付款币种</div><div class="clause-value">人民币（CNY）</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">7. 交付时间</div><div class="clause-value">订单确认后 18 个工作日内</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">8. 质量标准</div><div class="clause-value">GB/T 24267-2009</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">9. 质保期</div><div class="clause-value">12 个月</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">10. 违约金</div><div class="clause-value">延期发货 0.5% / 日</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-g">标准</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">11. 违约赔偿上限</div><div class="clause-value">合同金额 5% — 上限过低</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-r">高风险</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">12. 知识产权归属</div><div class="clause-value">模具双方共有 — 偏离模板</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-o">待关注</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">13. 保密期限</div><div class="clause-value">2 年 — 模板为 3 年</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-o">待关注</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">14. 争议解决</div><div class="clause-value">苏州仲裁委 — 仲裁地不利</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-r">高风险</span></div>
+              </div>
+              <div class="clause-item">
+                <div><div class="clause-label">15. 不可抗力条款</div><div class="clause-value" style="color:var(--red-d); font-weight:600;">【缺失】</div></div>
+                <div class="clause-right"><span class="mini-tag mini-tag-r">高风险</span></div>
+              </div>
+
+              </div><!-- /tab-clauses -->
+
+              <!-- Tab 2: 风险点 -->
+              <div class="tab-panel" id="tab-risks" style="display:none;">
+
+                <!-- Risk 1 -->
+                <div class="risk-card risk-card-high">
+                  <div class="risk-card-hd">
+                    <span class="mini-tag mini-tag-r">高风险</span>
+                    <span class="risk-card-chapter">第四章 · 付款方式</span>
+                  </div>
+                  <div class="risk-card-title">付款周期 90 工作日，远超行业标准</div>
+                  <div class="risk-card-desc">行业标准付款周期为 30-60 天，当前约定 90 工作日（约 126 自然日），可能导致供应商资金链紧张，影响供货稳定性和合作意愿。</div>
+                  <div class="risk-card-suggest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    建议：修改为"收到发票后 45 个工作日内付款"
+                  </div>
+                </div>
+
+                <!-- Risk 2 -->
+                <div class="risk-card risk-card-high">
+                  <div class="risk-card-hd">
+                    <span class="mini-tag mini-tag-r">高风险</span>
+                    <span class="risk-card-chapter">第七章 · 违约责任</span>
+                  </div>
+                  <div class="risk-card-title">违约赔偿上限仅 5%（¥190,000）</div>
+                  <div class="risk-card-desc">标准模板约定违约赔偿上限为合同金额的 20%。当前 5% 的上限在大额违约时无法有效保障甲方权益。</div>
+                  <div class="risk-card-suggest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    建议：提升至"合同金额的 20%"
+                  </div>
+                </div>
+
+                <!-- Risk 3 -->
+                <div class="risk-card risk-card-high">
+                  <div class="risk-card-hd">
+                    <span class="mini-tag mini-tag-r">高风险</span>
+                    <span class="risk-card-chapter">第十章 · 争议解决</span>
+                  </div>
+                  <div class="risk-card-title">仲裁地约定为乙方所在地（苏州）</div>
+                  <div class="risk-card-desc">甲方注册地为上海，仲裁地选择苏州在地理和法律资源上对甲方不利。标准模板统一约定为上海仲裁委员会。</div>
+                  <div class="risk-card-suggest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    建议：修改为"上海仲裁委员会"
+                  </div>
+                </div>
+
+                <!-- Risk 4 -->
+                <div class="risk-card risk-card-high">
+                  <div class="risk-card-hd">
+                    <span class="mini-tag mini-tag-r">高风险</span>
+                    <span class="risk-card-chapter">条款缺失</span>
+                  </div>
+                  <div class="risk-card-title">缺少不可抗力条款</div>
+                  <div class="risk-card-desc">标准模板第 13 条要求明确不可抗力定义、通知义务及免责条件。当前合同完全缺失该条款，存在重大法律风险。</div>
+                  <div class="risk-card-suggest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    建议：参照标准模板补充完整不可抗力条款
+                  </div>
+                </div>
+
+                <!-- Risk 5 (attention) -->
+                <div class="risk-card risk-card-warn">
+                  <div class="risk-card-hd">
+                    <span class="mini-tag mini-tag-o">待关注</span>
+                    <span class="risk-card-chapter">第八章 · 知识产权</span>
+                  </div>
+                  <div class="risk-card-title">定制模具知识产权归双方共有</div>
+                  <div class="risk-card-desc">标准模板要求甲方定制模具的知识产权归甲方独有。共有模式下乙方可将模具用于其他客户，削弱甲方竞争优势。</div>
+                  <div class="risk-card-suggest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    建议：修改为"甲方独有"，或约定排他使用权
+                  </div>
+                </div>
+
+                <!-- Risk 6 (attention) -->
+                <div class="risk-card risk-card-warn">
+                  <div class="risk-card-hd">
+                    <span class="mini-tag mini-tag-o">待关注</span>
+                    <span class="risk-card-chapter">第九章 · 保密条款</span>
+                  </div>
+                  <div class="risk-card-title">保密期限仅 2 年，低于标准 3 年</div>
+                  <div class="risk-card-desc">化妆品行业产品研发周期较长，2 年保密期可能不足以保护甲方核心配方和工艺信息。</div>
+                  <div class="risk-card-suggest">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    建议：延长至 3 年，与标准模板一致
+                  </div>
+                </div>
+
+              </div><!-- /tab-risks -->
+
+              <!-- Tab 3: 一页摘要 -->
+              <div class="tab-panel" id="tab-summary" style="display:none;">
+
+                <div class="summary-section">
+                  <div class="summary-section-title">合同概况</div>
+                  <div class="summary-kv-grid">
+                    <div class="summary-kv"><span class="summary-k">合同标题</span><span class="summary-v">50ml 玻璃瓶年度战略采购合同</span></div>
+                    <div class="summary-kv"><span class="summary-k">合同编号</span><span class="summary-v tabnum">HT-2026-03-0156</span></div>
+                    <div class="summary-kv"><span class="summary-k">甲方</span><span class="summary-v">华美日化集团有限公司</span></div>
+                    <div class="summary-kv"><span class="summary-k">乙方</span><span class="summary-v">苏州金昇玻璃制品股份有限公司</span></div>
+                    <div class="summary-kv"><span class="summary-k">合同金额</span><span class="summary-v" style="color:var(--pri); font-weight:700;">¥3,800,000</span></div>
+                    <div class="summary-kv"><span class="summary-k">合同期限</span><span class="summary-v">12 个月（自签字盖章之日起）</span></div>
+                    <div class="summary-kv"><span class="summary-k">采购标的</span><span class="summary-v">50ml 透明玻璃圆瓶（磨砂）· 30,000 件 / 月</span></div>
+                    <div class="summary-kv"><span class="summary-k">单价</span><span class="summary-v">¥9.50 / 件（含税、含磨砂工艺）</span></div>
+                  </div>
+                </div>
+
+                <div class="summary-section">
+                  <div class="summary-section-title">风险总览</div>
+                  <div class="summary-risk-overview">
+                    <div class="summary-risk-pill r">
+                      <span class="summary-risk-num">3</span>
+                      <span>高风险</span>
+                    </div>
+                    <div class="summary-risk-pill o">
+                      <span class="summary-risk-num">2</span>
+                      <span>待关注</span>
+                    </div>
+                    <div class="summary-risk-pill d">
+                      <span class="summary-risk-num">1</span>
+                      <span>缺失条款</span>
+                    </div>
+                  </div>
+                  <div class="summary-text" style="margin-top:10px;">
+                    本合同存在 <strong style="color:var(--red);">3 处高风险条款</strong>（付款周期过长、违约赔偿上限过低、仲裁地不利），<strong style="color:var(--amber);">2 处待关注条款</strong>（知识产权归属偏离、保密期限偏短），以及 <strong style="color:var(--red);">1 项关键条款缺失</strong>（不可抗力）。建议法务重点审核上述条款后再决定是否通过。
+                  </div>
+                </div>
+
+                <div class="summary-section">
+                  <div class="summary-section-title">AI 审查结论</div>
+                  <div class="summary-text">
+                    综合评估，本合同框架结构完整，15 类关键条款中有 9 类符合标准模板要求。但存在的 6 个风险点中有 3 个属于高风险级别，尤其是付款方式（90 工作日）和违约赔偿上限（5%）两项对甲方权益保障影响较大，建议 <strong>驳回起草人并要求按标准模板修订</strong> 后重新提交审核。
+                  </div>
+                </div>
+
+              </div><!-- /tab-summary -->
+
+            </div>
+
+            <div class="ai-footer">
+              <button class="btn bt" style="padding:0; height:auto; font-size:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                对照标准模板查看完整对比
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============ Col 3: Review Panel ============ -->
+        <div class="col-review">
+          <div class="review-panel">
+
+            <!-- Reviewer card -->
+            <div class="reviewer-card">
+              <div class="reviewer-row">
+                <div class="avatar purple" style="width:36px; height:36px; font-size:14px;">静</div>
+                <div class="reviewer-info">
+                  <div class="reviewer-name">刘静</div>
+                  <div class="reviewer-role">法务部 · 合同审核岗</div>
+                </div>
+              </div>
+              <div class="reviewer-stats">
+                <div class="reviewer-stat">
+                  <div class="reviewer-stat-num">8</div>
+                  <div class="reviewer-stat-label">本周已审</div>
+                </div>
+                <div class="reviewer-stat">
+                  <div class="reviewer-stat-num pass">6</div>
+                  <div class="reviewer-stat-label">通过</div>
+                </div>
+                <div class="reviewer-stat">
+                  <div class="reviewer-stat-num reject">2</div>
+                  <div class="reviewer-stat-label">驳回</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main actions -->
+            <div class="action-card">
+              <div class="action-card-title">审核操作</div>
+              <div class="action-btns">
+                <button class="btn bp bl btn-approve disabled" id="btnApprove" style="width:100%;" onclick="return false;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  审核通过
+                </button>
+                <button class="btn bo" style="width:100%;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l5 5L20 5"/><path d="M3 12l5-5"/></svg>
+                  驳回起草人
+                </button>
+                <button class="btn bo" style="width:100%;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                  要求修改
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick actions -->
+            <div class="action-card">
+              <div class="action-card-title">快捷操作</div>
+              <div class="quick-actions">
+                <button class="quick-action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                  添加批注
+                </button>
+                <button class="quick-action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  沟通采购员
+                </button>
+                <button class="quick-action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+                  对照标准模板
+                </button>
+                <button class="quick-action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  查看历史版本
+                </button>
+              </div>
+            </div>
+
+            <!-- Risk confirmation -->
+            <div class="risk-confirm-card">
+              <div class="risk-confirm-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                风险复核确认
+              </div>
+
+              <label class="checkbox-row" onclick="updateApproveBtn()">
+                <input type="checkbox" class="risk-check" style="display:none;">
+                <div class="checkbox-box"></div>
+                <span>已确认付款方式风险（<span class="ref">第四章</span>）</span>
+              </label>
+              <label class="checkbox-row" onclick="updateApproveBtn()">
+                <input type="checkbox" class="risk-check" style="display:none;">
+                <div class="checkbox-box"></div>
+                <span>已确认违约赔偿风险（<span class="ref">第七章</span>）</span>
+              </label>
+              <label class="checkbox-row" onclick="updateApproveBtn()">
+                <input type="checkbox" class="risk-check" style="display:none;">
+                <div class="checkbox-box"></div>
+                <span>已确认争议解决条款风险（<span class="ref">第十章</span>）</span>
+              </label>
+
+              <div class="risk-confirm-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                全部勾选后才能点击「审核通过」
+              </div>
+
+              <div class="sign-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                法务签名 <strong style="color:var(--txt1);">刘静</strong> · 即将记录于 <span class="tabnum">2026-03-15</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /three-col -->
+    </div><!-- /content -->
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<style>
+  /* ============ Tab panel visibility ============ */
+  .tab-panel { /* shown by default when not hidden */ }
+
+  /* ============ Risk card (风险点 tab) ============ */
+  .risk-card {
+    border-radius: 6px; padding: 12px;
+    margin-bottom: 10px;
+  }
+  .risk-card-high {
+    background: var(--red-l);
+    border: 1px solid #FCA5A5;
+  }
+  .risk-card-warn {
+    background: var(--amber-l);
+    border: 1px solid #FDBA74;
+  }
+  .risk-card-hd {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .risk-card-chapter {
+    font-size: 11px; color: var(--txt3); font-weight: 500;
+  }
+  .risk-card-title {
+    font-size: 12.5px; font-weight: 700;
+    color: var(--txt1); line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .risk-card-desc {
+    font-size: 11.5px; color: var(--txt2);
+    line-height: 1.6; margin-bottom: 8px;
+  }
+  .risk-card-suggest {
+    display: flex; align-items: flex-start; gap: 5px;
+    font-size: 11.5px; color: var(--pri);
+    font-weight: 600; line-height: 1.5;
+    background: rgba(255,255,255,0.7);
+    padding: 6px 8px; border-radius: 4px;
+  }
+  .risk-card-suggest svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* ============ Summary tab ============ */
+  .summary-section {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--border-l);
+  }
+  .summary-section:last-child { border-bottom: none; margin-bottom: 0; }
+  .summary-section-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--txt1); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .summary-section-title::before {
+    content: '';
+    width: 3px; height: 12px;
+    background: var(--pri); border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .summary-kv-grid { display: grid; gap: 6px; }
+  .summary-kv {
+    display: flex; gap: 10px;
+    font-size: 12px; line-height: 1.5;
+  }
+  .summary-k {
+    width: 64px; flex-shrink: 0;
+    color: var(--txt3); font-weight: 500;
+  }
+  .summary-v {
+    color: var(--txt1); font-weight: 500;
+  }
+  .summary-risk-overview {
+    display: flex; gap: 8px;
+  }
+  .summary-risk-pill {
+    display: flex; align-items: center; gap: 5px;
+    padding: 6px 10px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600;
+    flex: 1;
+  }
+  .summary-risk-pill.r { background: var(--red-l); color: var(--red-d); }
+  .summary-risk-pill.o { background: var(--amber-l); color: var(--amber-d); }
+  .summary-risk-pill.d { background: var(--bg); color: var(--txt2); }
+  .summary-risk-num {
+    font-size: 18px; font-weight: 700;
+    line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .summary-text {
+    font-size: 12px; color: var(--txt2);
+    line-height: 1.7;
+  }
+  .summary-text strong { font-weight: 700; }
+
+  /* ============ Interactive checkbox ============ */
+  .checkbox-row {
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-row:hover { background: var(--bg-soft); margin: 0 -4px; padding-left: 4px; padding-right: 4px; border-radius: 4px; }
+
+  .checkbox-box {
+    position: relative;
+    transition: all 0.15s;
+  }
+  .checkbox-box.checked {
+    background: var(--pri);
+    border-color: var(--pri);
+  }
+  .checkbox-box.checked::after {
+    content: '';
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 5px; height: 8px;
+    border: solid #fff;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* ============ Disabled approve button ============ */
+  .btn-approve.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .btn-approve.enabled {
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  /* ============ AI tab active cursor ============ */
+  .ai-tab { cursor: pointer; }
+  .ai-tab:not(.active):hover { color: var(--txt1); }
+</style>
+
+<script>
+  // Tab switching
+  function switchTab(el) {
+    var tabs = el.parentElement.querySelectorAll('.ai-tab');
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    el.classList.add('active');
+
+    var panels = document.querySelectorAll('.tab-panel');
+    panels.forEach(function(p) { p.style.display = 'none'; });
+
+    var target = document.getElementById(el.getAttribute('data-tab'));
+    if (target) target.style.display = '';
+  }
+
+  // Checkbox toggle
+  document.querySelectorAll('.checkbox-row').forEach(function(row) {
+    row.addEventListener('click', function(e) {
+      e.preventDefault();
+      var input = this.querySelector('input[type="checkbox"]');
+      var box = this.querySelector('.checkbox-box');
+      if (input) {
+        input.checked = !input.checked;
+        if (input.checked) {
+          box.classList.add('checked');
+        } else {
+          box.classList.remove('checked');
+        }
+      }
+      // small delay to ensure state is updated
+      setTimeout(updateApproveBtn, 10);
+    });
+  });
+
+  // Update approve button state
+  function updateApproveBtn() {
+    var checks = document.querySelectorAll('.risk-check');
+    var allChecked = true;
+    checks.forEach(function(c) {
+      if (!c.checked) allChecked = false;
+    });
+    var btn = document.getElementById('btnApprove');
+    if (allChecked) {
+      btn.classList.remove('disabled');
+      btn.classList.add('enabled');
+    } else {
+      btn.classList.add('disabled');
+      btn.classList.remove('enabled');
+    }
+  }
+</script>
+
+</body>
+</html>

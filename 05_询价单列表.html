@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>询价单管理 · ERP采购管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pri: #2563EB;
+    --pri-l: #EFF6FF;
+    --pri-soft: #DBE7FB;
+    --pri-d: #1D4ED8;
+    --pri-deep: #1E3A8A;
+
+    --green: #16A34A; --green-l: #DCFCE7; --green-d: #166534;
+    --amber: #EA580C; --amber-l: #FFF7ED; --amber-d: #9A3412;
+    --red:   #DC2626; --red-l:   #FEF2F2; --red-d:   #991B1B;
+    --gold:  #D97706;
+    --purple: #7C3AED; --purple-l: #F5F3FF; --purple-d: #5B21B6;
+
+    --txt1: #111827;
+    --txt2: #4B5563;
+    --txt3: #6B7280;
+    --txt4: #9CA3AF;
+
+    --border: #E5E7EB;
+    --border-l: #F3F4F6;
+    --bg: #F3F6FB;
+    --bg-soft: #F9FAFB;
+
+    --sb-bg: #161B27;
+    --sb-bg-deep: #0F131C;
+    --sb-hover: #1E2435;
+    --sb-active: #252D40;
+    --sb-txt: rgba(255,255,255,0.58);
+    --sb-txt-h: rgba(255,255,255,0.88);
+    --sb-txt-a: #fff;
+    --sb-txt-dim: rgba(255,255,255,0.35);
+    --sb-border: rgba(255,255,255,0.07);
+
+    --shc: 0 1px 3px rgba(17,24,39,0.06), 0 1px 2px rgba(17,24,39,0.04);
+    --shm: 0 4px 12px rgba(17,24,39,0.06), 0 2px 4px rgba(17,24,39,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    color: var(--txt1);
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .tabnum { font-variant-numeric: tabular-nums; }
+
+  /* ============ Layout ============ */
+  .app { display: flex; height: 100vh; min-width: 1280px; overflow: hidden; }
+  .sidebar {
+    width: 192px; flex-shrink: 0;
+    background: var(--sb-bg);
+    display: flex; flex-direction: column;
+    height: 100vh;
+  }
+  .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ============ Sidebar ============ */
+  .sb-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .sb-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--pri); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .sb-logo-text { display: flex; flex-direction: column; min-width: 0; }
+  .sb-logo-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .sb-logo-sub { font-size: 10.5px; color: var(--sb-txt); margin-top: 2px; }
+
+  .sb-menu { flex: 1; overflow-y: auto; padding: 10px 0 16px; }
+  .sb-menu::-webkit-scrollbar { width: 0; }
+
+  .sb-section-label {
+    font-size: 10.5px;
+    color: var(--sb-txt-dim);
+    padding: 10px 16px 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .sb-parent {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    color: var(--sb-txt);
+    font-size: 13px; font-weight: 500;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .sb-parent:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-parent.open { color: var(--sb-txt-h); }
+  .sb-parent.active { background: var(--pri); color: #fff; border-radius: 6px; }
+  .sb-parent-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.65; }
+  .sb-parent.open .sb-parent-icon, .sb-parent:hover .sb-parent-icon { opacity: 1; }
+  .sb-parent-label { flex: 1; }
+  .sb-arrow {
+    font-size: 11px; color: inherit;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .sb-parent.open .sb-arrow { transform: rotate(90deg); }
+
+  .sb-children { overflow: hidden; }
+  .sb-child {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px 7px 44px;
+    font-size: 12.5px;
+    color: var(--sb-txt);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .sb-child::before {
+    content: ''; position: absolute;
+    left: 28px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+  }
+  .sb-child:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-child:hover::before { background: rgba(255,255,255,0.6); }
+  .sb-child.active {
+    background: var(--pri); border-radius: 6px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .sb-child.active::before {
+    background: var(--pri);
+    box-shadow: 0 0 8px rgba(37,99,235,0.6);
+  }
+  .sb-child.active::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: transparent;
+  }
+
+  /* ============ Topbar ============ */
+  .topbar {
+    height: 50px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--txt3);
+  }
+  .breadcrumb .sep { color: var(--txt4); }
+  .breadcrumb .current { color: var(--txt1); font-weight: 600; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--txt3);
+    font-size: 12.5px;
+    cursor: pointer;
+    margin-right: 8px;
+    width: 220px;
+  }
+  .topbar-search:hover { border-color: var(--pri); color: var(--txt2); }
+  .kbd {
+    display: inline-flex; align-items: center;
+    padding: 1px 5px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 10.5px;
+    color: var(--txt3);
+    font-family: 'SF Mono', 'Menlo', monospace;
+    margin-left: auto;
+  }
+  .topbar-icon-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--txt3);
+    position: relative;
+  }
+  .topbar-icon-btn:hover { background: var(--bg); color: var(--txt1); }
+  .topbar-badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    background: var(--red); border-radius: 50%;
+  }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 14px; margin-left: 6px;
+    border-left: 1px solid var(--border);
+    height: 32px; cursor: pointer; border-radius: 5px;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    background: var(--pri); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .avatar-sm {
+    width: 24px; height: 24px;
+    font-size: 11px;
+  }
+  .topbar-user-info { line-height: 1.2; white-space: nowrap; }
+  .topbar-user-name { font-size: 13px; font-weight: 600; }
+  .topbar-user-role { font-size: 10.5px; color: var(--txt3); margin-top: 1px; }
+
+  /* ============ Page Header ============ */
+  .pg-hd {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .pg-hd-left h2 {
+    font-size: 15px; font-weight: 700;
+    color: var(--txt1); margin: 0; line-height: 1.3;
+  }
+  .pg-hd-left p {
+    font-size: 12px; color: var(--txt3);
+    margin: 3px 0 0;
+  }
+  .pg-hd-right { display: flex; gap: 8px; align-items: center; }
+
+  /* ============ Content ============ */
+  .content {
+    padding: 14px 18px;
+    flex: 1; overflow: auto;
+  }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 30px; padding: 0 13px;
+    border-radius: 5px;
+    font-size: 13px; font-weight: 600;
+    border: none;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .bp { background: var(--pri); color: #fff; }
+  .bp:hover { background: var(--pri-d); }
+  .bo { background: #fff; color: var(--txt2); border: 1px solid var(--border); }
+  .bo:hover { color: var(--pri); border-color: var(--pri); }
+  .bt { background: transparent; color: var(--pri); padding: 0 6px; height: 26px; font-size: 12.5px; }
+  .bt:hover { color: var(--pri-d); text-decoration: underline; }
+  .bs { height: 26px; font-size: 12px; padding: 0 10px; border-radius: 4px; }
+  .bl { height: 34px; padding: 0 18px; font-size: 13.5px; }
+
+  /* ============ Tags ============ */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .tag-g  { background: var(--green-l); color: var(--green-d); }
+  .tag-r  { background: var(--red-l);   color: var(--red-d); }
+  .tag-o  { background: var(--amber-l); color: var(--amber-d); }
+  .tag-b  { background: var(--pri-l);   color: var(--pri-d); }
+  .tag-d  { background: var(--bg);      color: var(--txt3); }
+  .tag-p  { background: var(--purple-l); color: var(--purple-d); }
+
+  /* ============ Card ============ */
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shc);
+  }
+
+  /* ============ Status Tabs ============ */
+  .status-tabs {
+    display: flex; align-items: center; gap: 0;
+    background: #fff;
+    border-radius: 8px 8px 0 0;
+    box-shadow: var(--shc);
+    padding: 0 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .status-tab {
+    display: flex; align-items: center; gap: 6px;
+    padding: 11px 16px 10px;
+    font-size: 13px; font-weight: 500;
+    color: var(--txt3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.12s;
+    white-space: nowrap;
+    position: relative;
+    top: 1px;
+  }
+  .status-tab:hover { color: var(--pri); }
+  .status-tab.active {
+    color: var(--txt1);
+    font-weight: 600;
+    border-bottom-color: var(--pri);
+  }
+  .tab-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 17px;
+    padding: 0 5px;
+    border-radius: 9px;
+    font-size: 11px; font-weight: 600;
+    background: var(--bg);
+    color: var(--txt4);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-tab.active .tab-badge {
+    background: var(--pri-l);
+    color: var(--pri);
+  }
+
+  /* ============ Filter Area ============ */
+  .filter-card {
+    background: #fff;
+    padding: 14px 16px;
+    box-shadow: var(--shc);
+  }
+  .filter-row {
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .filter-row + .filter-row {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .filter-input {
+    height: 30px; padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 12.5px; font-family: inherit;
+    color: var(--txt1);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  .filter-input:focus { border-color: var(--pri); }
+  .filter-input::placeholder { color: var(--txt4); }
+  .filter-search {
+    width: 220px;
+    padding-left: 30px;
+    position: relative;
+  }
+  .filter-search-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .filter-search-wrap svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    color: var(--txt4); pointer-events: none;
+  }
+  .filter-select {
+    height: 30px; padding: 0 28px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 12.5px; font-family: inherit;
+    color: var(--txt2);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 9px center no-repeat;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    min-width: 120px;
+  }
+  .filter-select:focus { border-color: var(--pri); }
+  .filter-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .filter-link {
+    font-size: 12.5px; font-weight: 500;
+    color: var(--pri);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .filter-link:hover { color: var(--pri-d); text-decoration: underline; }
+  .filter-link-gray {
+    color: var(--txt3);
+  }
+  .filter-link-gray:hover { color: var(--txt1); text-decoration: none; }
+
+  /* filter tag (for multi-select demo) */
+  .filter-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 24px; padding: 0 6px 0 8px;
+    background: var(--pri-l);
+    border: 1px solid var(--pri-soft);
+    border-radius: 4px;
+    font-size: 11.5px; font-weight: 500;
+    color: var(--pri);
+  }
+  .filter-tag-close {
+    width: 14px; height: 14px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border-radius: 3px;
+    color: var(--pri);
+  }
+  .filter-tag-close:hover { background: var(--pri-soft); }
+  .filter-hint {
+    font-size: 11px; color: var(--txt4); white-space: nowrap;
+  }
+  .filter-amount-group {
+    display: flex; align-items: center; gap: 6px;
+    flex-shrink: 0;
+  }
+  .filter-amount-group .filter-input { width: 110px; }
+  .filter-amount-sep { color: var(--txt4); font-size: 12px; }
+
+  /* ============ Bulk Toolbar ============ */
+  .bulk-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .bulk-stat {
+    color: var(--txt3);
+    font-weight: 500;
+    white-space: nowrap;
+    min-width: 130px;
+  }
+  .bulk-stat strong { color: var(--txt1); font-weight: 600; }
+  .bulk-actions {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bulk-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 26px; padding: 0 10px;
+    border-radius: 4px;
+    font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--txt4);
+    cursor: not-allowed;
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+  .bulk-btn.enabled {
+    color: var(--txt2);
+    cursor: pointer;
+  }
+  .bulk-btn.enabled:hover { color: var(--pri); border-color: var(--pri); }
+  .bulk-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .icon-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--txt3);
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .icon-btn:hover { color: var(--pri); border-color: var(--pri); }
+
+  /* ============ Table ============ */
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+  }
+  .tbl thead th {
+    background: var(--bg);
+    color: var(--txt3);
+    font-weight: 600;
+    text-align: left;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    letter-spacing: 0.4px;
+  }
+  .tbl thead th:first-child { padding-left: 12px; width: 36px; }
+  .tbl tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-l);
+    vertical-align: middle;
+  }
+  .tbl tbody td:first-child { padding-left: 12px; }
+  .tbl tbody tr:last-child td { border-bottom: none; }
+  .tbl tbody tr:hover td { background: #FAFBFD; }
+  .tbl tbody tr.row-void { opacity: 0.55; }
+  .tbl tbody tr.row-void:hover td { background: #FAFBFD; }
+
+  /* checkbox */
+  .cb {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    background: #fff;
+  }
+  .cb:hover { border-color: var(--pri); }
+  thead .cb { border-color: var(--txt4); }
+
+  /* doc number link */
+  .doc-link {
+    color: var(--pri);
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .doc-link:hover { text-decoration: underline; }
+
+  .cat-text {
+    font-size: 11.5px;
+    color: var(--txt4);
+    font-weight: 500;
+  }
+
+  .sku-text {
+    font-size: 13px;
+    color: var(--txt1);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    display: block;
+  }
+  .row-void .sku-text { color: var(--txt3); }
+  .row-void .doc-link { color: var(--txt3); }
+
+  .invite-text {
+    font-size: 12.5px; color: var(--txt2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .invite-text .slash { color: var(--txt4); margin: 0 2px; }
+
+  /* Stage bar (from round 4) */
+  .stage-bar {
+    display: flex; gap: 3px; margin-bottom: 3px;
+  }
+  .stage-bar .seg {
+    flex: 1; height: 5px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .stage-bar .seg.done { background: var(--pri); }
+  .stage-bar .seg.done-green { background: var(--green); }
+  .stage-bar .seg.done-purple { background: var(--purple); }
+  .stage-bar .seg.done-gray { background: var(--txt4); }
+  .stage-label {
+    font-size: 11px; color: var(--txt3); font-weight: 500;
+    white-space: nowrap;
+  }
+  .stage-label.green { color: var(--green); }
+  .stage-label.purple { color: var(--purple); }
+  .stage-label.gray { color: var(--txt4); }
+
+  /* AI mark icons */
+  .ai-mark {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ai-icon-risk {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--red-l);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .ai-icon-risk svg { width: 12px; height: 12px; color: var(--red); }
+
+  .ai-icon-reco {
+    display: flex; align-items: center; gap: 2px;
+    cursor: pointer;
+    position: relative;
+  }
+  .ai-icon-reco-circle {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--pri-l);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ai-icon-reco-circle svg { width: 12px; height: 12px; color: var(--pri); }
+  .ai-badge {
+    position: absolute; top: -3px; right: -8px;
+    font-size: 8px; font-weight: 700;
+    color: var(--pri);
+    background: var(--pri-l);
+    border: 1px solid var(--pri-soft);
+    padding: 0 3px;
+    border-radius: 3px;
+    line-height: 12px;
+    letter-spacing: 0.3px;
+  }
+
+  .amount-text {
+    font-size: 13px; font-weight: 600;
+    color: var(--pri);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .amount-text.void { color: var(--txt4); font-weight: 500; }
+
+  .creator-cell {
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .creator-name { font-size: 12.5px; color: var(--txt2); }
+
+  .time-text {
+    font-size: 11.5px; color: var(--txt3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .actions-cell {
+    display: flex; align-items: center; gap: 2px;
+    justify-content: center;
+  }
+  .act-link {
+    font-size: 12px; font-weight: 500;
+    color: var(--pri);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .act-link:hover { background: var(--pri-l); color: var(--pri-d); }
+  .act-more {
+    font-size: 14px; color: var(--txt4);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 3px;
+    line-height: 1;
+  }
+  .act-more:hover { background: var(--bg); color: var(--txt2); }
+
+  /* ============ Pagination ============ */
+  .pagination {
+    display: flex; align-items: center;
+    padding: 10px 16px;
+    background: #fff;
+    border-radius: 0 0 8px 8px;
+    box-shadow: var(--shc);
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+  .pg-info {
+    font-size: 12px; color: var(--txt3); white-space: nowrap; flex-shrink: 0;
+  }
+  .pg-right {
+    display: flex; align-items: center; gap: 12px;
+    margin-left: auto;
+  }
+  .pg-pages {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .pg-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 12px; font-weight: 500;
+    color: var(--txt2);
+    cursor: pointer;
+    background: #fff;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.12s;
+  }
+  .pg-btn:hover { border-color: var(--pri); color: var(--pri); }
+  .pg-btn.active {
+    background: var(--pri);
+    color: #fff;
+    border-color: var(--pri);
+  }
+  .pg-btn.disabled {
+    color: var(--txt4);
+    cursor: not-allowed;
+  }
+  .pg-btn.disabled:hover { border-color: var(--border); color: var(--txt4); }
+  .pg-dots {
+    color: var(--txt4);
+    font-size: 12px;
+    padding: 0 2px;
+    letter-spacing: 1px;
+  }
+  .pg-size {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--txt3); white-space: nowrap;
+  }
+  .pg-size select {
+    height: 28px; padding: 0 22px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 12px; font-family: inherit;
+    color: var(--txt2);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 6px center no-repeat;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .pg-jump {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--txt3); white-space: nowrap;
+  }
+  .pg-jump-input {
+    width: 38px; height: 28px;
+    border: 1px solid var(--border); border-radius: 5px;
+    text-align: center; font-size: 12px; color: var(--txt1);
+    font-family: inherit; font-variant-numeric: tabular-nums; padding: 0;
+  }
+  .pg-jump-input:focus { outline: none; border-color: var(--pri); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">采</div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">ERP 采购管理系统</div>
+      </div>
+    </div>
+
+    <div class="sb-menu">
+      <div class="sb-section-label">业务</div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="sb-parent-label">工作台</span>
+      </div>
+
+      <!-- 采购询价 (open, active) -->
+      <div class="sb-parent open">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+        <span class="sb-parent-label">采购询价</span>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-children">
+        <div class="sb-child active">询价单管理</div>
+        <div class="sb-child">比价定标</div>
+        <div class="sb-child">询价模板</div>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="sb-parent-label">采购合同</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M3 3h2l3 13h11l3-9H6"/></svg>
+        <span class="sb-parent-label">采购订单</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="sb-parent-label">自动化补货</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-section-label">资源</div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="sb-parent-label">供应商管理</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        <span class="sb-parent-label">数据分析</span>
+      </div>
+
+      <div class="sb-section-label">系统</div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="sb-parent-label">系统设置</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ Main ============ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>首页</span>
+        <span class="sep">/</span>
+        <span>采购询价</span>
+        <span class="sep">/</span>
+        <span class="current">询价单管理</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>搜索单据 / 供应商</span>
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="topbar-icon-btn" title="帮助">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="topbar-icon-btn" title="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="topbar-badge"></span>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar">敏</div>
+          <div class="topbar-user-info">
+            <div class="topbar-user-name">王小敏</div>
+            <div class="topbar-user-role">采购员 · 包材组</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="pg-hd">
+      <div class="pg-hd-left">
+        <h2>询价单管理</h2>
+        <p>管理你和团队成员发起的所有询价单</p>
+      </div>
+      <div class="pg-hd-right">
+        <button class="btn bo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出 Excel
+        </button>
+        <button class="btn bo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+          询价模板
+        </button>
+        <button class="btn bp">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建询价
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Status Tabs -->
+      <div class="status-tabs">
+        <div class="status-tab active">全部 <span class="tab-badge">156</span></div>
+        <div class="status-tab">草稿 <span class="tab-badge">8</span></div>
+        <div class="status-tab">审批中 <span class="tab-badge">12</span></div>
+        <div class="status-tab">报价中 <span class="tab-badge">24</span></div>
+        <div class="status-tab">待定标 <span class="tab-badge">9</span></div>
+        <div class="status-tab">已完成 <span class="tab-badge">96</span></div>
+        <div class="status-tab">已作废 <span class="tab-badge">7</span></div>
+      </div>
+
+      <!-- Filter Area -->
+      <div class="filter-card">
+        <!-- Row 1: Common filters -->
+        <div class="filter-row">
+          <div class="filter-search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" class="filter-input filter-search" placeholder="单据号 / SKU / 供应商">
+          </div>
+          <select class="filter-select">
+            <option>全部品类</option>
+            <option>玻璃包材</option>
+            <option>塑料包材</option>
+            <option>原料</option>
+            <option>印刷物料</option>
+            <option>营销物料</option>
+          </select>
+          <select class="filter-select">
+            <option>全部创建人</option>
+            <option>我创建的</option>
+            <option>王小敏</option>
+            <option>张磊</option>
+            <option>陈思雨</option>
+            <option>李明华</option>
+          </select>
+          <select class="filter-select" style="min-width:100px;">
+            <option>近 60 天</option>
+            <option>近 7 天</option>
+            <option>近 30 天</option>
+            <option>自定义</option>
+          </select>
+          <div class="filter-right">
+            <span class="filter-link" id="advToggle" onclick="toggleAdvFilter()" style="font-size:12px;cursor:pointer;">
+              <span id="advText">展开高级筛选</span>
+              <svg id="advArrow" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.2s;"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+            <span class="filter-link filter-link-gray" style="font-size:12px;">重置</span>
+          </div>
+        </div>
+
+        <!-- Row 2: Advanced filters (collapsed by default) -->
+        <div class="filter-row" id="advRow" style="display:none;">
+          <div class="filter-search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" class="filter-input filter-search" placeholder="搜索供应商" style="width:160px;">
+          </div>
+          <div class="filter-tag">
+            苏州金昇玻璃
+            <span class="filter-tag-close">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </span>
+          </div>
+          <select class="filter-select" style="min-width:110px;">
+            <option>邀请数不限</option>
+            <option>1-2 家</option>
+            <option>3-5 家</option>
+            <option>5+ 家</option>
+          </select>
+          <div class="filter-amount-group">
+            <input type="text" class="filter-input" placeholder="最低金额" style="width:100px;">
+            <span class="filter-amount-sep">—</span>
+            <input type="text" class="filter-input" placeholder="最高金额" style="width:100px;">
+          </div>
+          <span class="filter-hint">高级筛选 已应用 1 项</span>
+        </div>
+      </div>
+
+      <!-- Bulk Toolbar -->
+      <div class="bulk-bar">
+        <div class="bulk-stat">已选 <strong>0</strong> 条 (<span class="tabnum">¥0</span>)</div>
+        <div class="bulk-actions">
+          <button class="bulk-btn">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            批量审批通过
+          </button>
+          <button class="bulk-btn">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            批量发起询价
+          </button>
+          <button class="bulk-btn">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            批量导出
+          </button>
+          <button class="bulk-btn">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            批量作废
+          </button>
+        </div>
+        <div class="bulk-right">
+          <div class="icon-btn" title="列设置">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </div>
+          <div class="icon-btn" title="刷新">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card" style="border-radius:0;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:36px;"><div class="cb"></div></th>
+              <th style="width:138px;">单据号</th>
+              <th style="width:72px;">品类</th>
+              <th style="width:200px;">SKU 简介</th>
+              <th style="width:64px;">邀请/报价</th>
+              <th style="width:120px;">状态进度</th>
+              <th style="width:100px; text-align:right;">金额</th>
+              <th style="width:100px;">创建人</th>
+              <th style="width:82px;">创建时间</th>
+              <th style="width:110px; text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Row 1 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0287</a></td>
+              <td><span class="cat-text">玻璃包材</span></td>
+              <td><span class="sku-text" title="50ml 透明玻璃圆瓶(含磨砂工艺)">50ml 透明玻璃圆瓶(磨砂)</span></td>
+              <td><span class="invite-text">5<span class="slash">/</span>4</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done"></div><div class="seg done"></div><div class="seg done"></div><div class="seg"></div></div>
+                <div class="stage-label">报价中 80%</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥285,000</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm">敏</div><span class="creator-name">王小敏</span></div></td>
+              <td><span class="time-text">03-12 09:42</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 2 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0285</a></td>
+              <td><span class="cat-text">塑料包材</span></td>
+              <td><span class="sku-text" title="30g 白色 PP 软管">30g 白色 PP 软管</span></td>
+              <td><span class="invite-text">4<span class="slash">/</span>4</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-purple"></div><div class="seg done-purple"></div><div class="seg done-purple"></div><div class="seg done-purple"></div></div>
+                <div class="stage-label purple">待定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥168,500</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm">敏</div><span class="creator-name">王小敏</span></div></td>
+              <td><span class="time-text">03-11 14:20</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 3 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0282</a></td>
+              <td><span class="cat-text">原料</span></td>
+              <td><span class="sku-text" title="玫瑰精油 5%(法国进口)">玫瑰精油 5%(法国进口)</span></td>
+              <td><span class="invite-text">3<span class="slash">/</span>3</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div></div>
+                <div class="stage-label green">已定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥620,000</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm">敏</div><span class="creator-name">王小敏</span></div></td>
+              <td><span class="time-text">03-10 16:15</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 4 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0279</a></td>
+              <td><span class="cat-text">原料</span></td>
+              <td><span class="sku-text" title="迷迭香纯露">迷迭香纯露</span></td>
+              <td><span class="invite-text">4<span class="slash">/</span>2</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done"></div><div class="seg done"></div><div class="seg"></div><div class="seg"></div></div>
+                <div class="stage-label">报价中 50%</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥185,200</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm" style="background:#6366F1;">磊</div><span class="creator-name">张磊</span></div></td>
+              <td><span class="time-text">03-09 11:30</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 5 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0276</a></td>
+              <td><span class="cat-text">印刷物料</span></td>
+              <td><span class="sku-text" title="产品外盒(250g 铜版纸 烫金)">产品外盒(250g 铜版纸 烫金)</span></td>
+              <td><span class="invite-text">3<span class="slash">/</span>3</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div></div>
+                <div class="stage-label green">已定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥98,500</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm" style="background:#F59E0B;">雨</div><span class="creator-name">陈思雨</span></div></td>
+              <td><span class="time-text">03-08 10:00</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 6 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0273</a></td>
+              <td><span class="cat-text">玻璃包材</span></td>
+              <td><span class="sku-text" title="100ml 喷雾瓶(配 18mm 泵头)">100ml 喷雾瓶(配 18mm 泵头)</span></td>
+              <td><span class="invite-text">5<span class="slash">/</span>5</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div></div>
+                <div class="stage-label green">已定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥425,000</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm">敏</div><span class="creator-name">王小敏</span></div></td>
+              <td><span class="time-text">03-07 15:48</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 7 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0270</a></td>
+              <td><span class="cat-text">营销物料</span></td>
+              <td><span class="sku-text" title="节日礼盒套装(母亲节限定)">节日礼盒套装(母亲节限定)</span></td>
+              <td><span class="invite-text">4<span class="slash">/</span>3</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done"></div><div class="seg done"></div><div class="seg done"></div><div class="seg"></div></div>
+                <div class="stage-label">报价中 75%</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥520,000</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm" style="background:#F59E0B;">雨</div><span class="creator-name">陈思雨</span></div></td>
+              <td><span class="time-text">03-06 09:15</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 8 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0268</a></td>
+              <td><span class="cat-text">塑料包材</span></td>
+              <td><span class="sku-text" title="5g 唇膏管(透明)">5g 唇膏管(透明)</span></td>
+              <td><span class="invite-text">6<span class="slash">/</span>6</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div></div>
+                <div class="stage-label green">已定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥132,000</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm" style="background:#6366F1;">磊</div><span class="creator-name">张磊</span></div></td>
+              <td><span class="time-text">03-05 14:30</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 9 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0265</a></td>
+              <td><span class="cat-text">原料</span></td>
+              <td><span class="sku-text" title="椰油基表面活性剂">椰油基表面活性剂</span></td>
+              <td><span class="invite-text">3<span class="slash">/</span>3</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div><div class="seg done-green"></div></div>
+                <div class="stage-label green">已定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥780,000</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm" style="background:#6366F1;">磊</div><span class="creator-name">张磊</span></div></td>
+              <td><span class="time-text">03-04 11:20</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+            <!-- Row 10 -->
+            <tr>
+              <td><div class="cb"></div></td>
+              <td><a class="doc-link">XJ-2026-03-0263</a></td>
+              <td><span class="cat-text">印刷物料</span></td>
+              <td><span class="sku-text" title="产品说明书(双语铜版纸)">产品说明书(双语铜版纸)</span></td>
+              <td><span class="invite-text">4<span class="slash">/</span>4</span></td>
+              <td>
+                <div class="stage-bar"><div class="seg done-purple"></div><div class="seg done-purple"></div><div class="seg done-purple"></div><div class="seg done-purple"></div></div>
+                <div class="stage-label purple">待定标</div>
+              </td>
+              <td style="text-align:right;"><span class="amount-text tabnum">¥56,800</span></td>
+              <td><div class="creator-cell"><div class="avatar avatar-sm" style="background:#F59E0B;">雨</div><span class="creator-name">陈思雨</span></div></td>
+              <td><span class="time-text">03-03 16:42</span></td>
+              <td style="text-align:center;"><div class="actions-cell"><span class="act-link">详情</span><span class="act-link">复制</span></div></td>
+            </tr>
+
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pg-info">共 156 条</div>
+        <div class="pg-right">
+          <div class="pg-pages">
+            <div class="pg-btn disabled">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </div>
+            <div class="pg-btn active">1</div>
+            <div class="pg-btn">2</div>
+            <div class="pg-btn">3</div>
+            <div class="pg-btn">4</div>
+            <span class="pg-dots">...</span>
+            <div class="pg-btn">16</div>
+            <div class="pg-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="pg-size">
+            <select>
+              <option selected>10 条/页</option>
+              <option>20 条/页</option>
+              <option>50 条/页</option>
+            </select>
+          </div>
+          <div class="pg-jump">跳至<input class="pg-jump-input" type="text" value="">页</div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+<script>
+function toggleAdvFilter() {
+  var row = document.getElementById('advRow');
+  var text = document.getElementById('advText');
+  var arrow = document.getElementById('advArrow');
+  var open = row.style.display === 'none';
+  row.style.display = open ? 'flex' : 'none';
+  arrow.style.transform = open ? 'rotate(180deg)' : '';
+  text.textContent = open ? '收起高级筛选' : '展开高级筛选';
+}
+</script>
+</body>
+</html>

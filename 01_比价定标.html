@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>比价定标 · ERP采购管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pri: #2563EB;
+    --pri-l: #EFF6FF;
+    --pri-soft: #DBE7FB;
+    --pri-d: #1D4ED8;
+    --pri-deep: #1E3A8A;
+
+    --green: #16A34A; --green-l: #DCFCE7; --green-d: #166534;
+    --amber: #EA580C; --amber-l: #FFF7ED; --amber-d: #9A3412;
+    --red:   #DC2626; --red-l:   #FEF2F2; --red-d:   #991B1B;
+    --gold:  #D97706;
+
+    --txt1: #111827;
+    --txt2: #4B5563;
+    --txt3: #6B7280;
+    --txt4: #9CA3AF;
+
+    --border: #E5E7EB;
+    --border-l: #F3F4F6;
+    --bg: #F3F6FB;
+    --bg-soft: #F9FAFB;
+
+    /* 深灰黑侧边栏 */
+    --sb-bg: #161B27;
+    --sb-bg-deep: #0F131C;
+    --sb-hover: #1E2435;
+    --sb-active: #252D40;
+    --sb-txt: rgba(255,255,255,0.58);
+    --sb-txt-h: rgba(255,255,255,0.88);
+    --sb-txt-a: #fff;
+    --sb-txt-dim: rgba(255,255,255,0.35);
+    --sb-border: rgba(255,255,255,0.07);
+
+    --shc: 0 1px 3px rgba(17,24,39,0.06), 0 1px 2px rgba(17,24,39,0.04);
+    --shm: 0 4px 12px rgba(17,24,39,0.06), 0 2px 4px rgba(17,24,39,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    color: var(--txt1);
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .tabnum { font-variant-numeric: tabular-nums; }
+
+  /* ============ Layout ============ */
+  .app { display: flex; height: 100vh; min-width: 1280px; overflow: hidden; }
+  .sidebar {
+    width: 192px; flex-shrink: 0;
+    background: var(--sb-bg);
+    display: flex; flex-direction: column;
+    height: 100vh;
+  }
+  .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ============ Sidebar (深灰黑) ============ */
+  .sb-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .sb-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--pri); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .sb-logo-text { display: flex; flex-direction: column; min-width: 0; }
+  .sb-logo-name {
+    font-size: 13px; font-weight: 700;
+    color: #fff; line-height: 1.2;
+  }
+  .sb-logo-sub {
+    font-size: 10.5px; color: var(--sb-txt);
+    margin-top: 2px;
+  }
+
+  .sb-menu { flex: 1; overflow-y: auto; padding: 10px 0 16px; }
+  .sb-menu::-webkit-scrollbar { width: 0; }
+
+  .sb-section-label {
+    font-size: 10.5px;
+    color: var(--sb-txt-dim);
+    padding: 10px 16px 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .sb-parent {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    color: var(--sb-txt);
+    font-size: 13px; font-weight: 500;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .sb-parent:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-parent.open { color: var(--sb-txt-h); }
+  .sb-parent.active { background: var(--pri); color: #fff; border-radius: 6px; }
+  .sb-parent-icon {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    opacity: 0.65;
+  }
+  .sb-parent.open .sb-parent-icon, .sb-parent:hover .sb-parent-icon { opacity: 1; }
+  .sb-parent-label { flex: 1; }
+  .sb-arrow {
+    font-size: 11px; color: inherit;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .sb-parent.open .sb-arrow { transform: rotate(90deg); }
+
+  .sb-children { overflow: hidden; }
+  .sb-child {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px 7px 44px;
+    font-size: 12.5px;
+    color: var(--sb-txt);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .sb-child::before {
+    content: ''; position: absolute;
+    left: 28px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+  }
+  .sb-child:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-child:hover::before { background: rgba(255,255,255,0.6); }
+  .sb-child.active {
+    background: var(--pri); border-radius: 6px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .sb-child.active::before {
+    background: var(--pri);
+    box-shadow: 0 0 8px rgba(37,99,235,0.6);
+  }
+  .sb-child.active::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: transparent;
+  }
+
+  /* ============ Topbar ============ */
+  .topbar {
+    height: 50px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--txt3);
+  }
+  .breadcrumb .sep { color: var(--txt4); }
+  .breadcrumb .current { color: var(--txt1); font-weight: 600; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--txt3);
+    font-size: 12.5px;
+    cursor: pointer;
+    margin-right: 8px;
+    width: 220px;
+  }
+  .topbar-search:hover { border-color: var(--pri); color: var(--txt2); }
+  .kbd {
+    display: inline-flex; align-items: center;
+    padding: 1px 5px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 10.5px;
+    color: var(--txt3);
+    font-family: 'SF Mono', 'Menlo', monospace;
+    margin-left: auto;
+  }
+  .topbar-icon-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--txt3);
+    position: relative;
+  }
+  .topbar-icon-btn:hover { background: var(--bg); color: var(--txt1); }
+  .topbar-badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    background: var(--red); border-radius: 50%;
+  }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 14px; margin-left: 6px;
+    border-left: 1px solid var(--border);
+    height: 32px; cursor: pointer; border-radius: 5px;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    background: var(--pri); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .topbar-user-info { line-height: 1.2; white-space: nowrap; }
+  .topbar-user-name { font-size: 13px; font-weight: 600; }
+  .topbar-user-role { font-size: 10.5px; color: var(--txt3); margin-top: 1px; }
+
+  /* ============ Page Header ============ */
+  .pg-hd {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .pg-hd-left h2 {
+    font-size: 15px; font-weight: 700;
+    color: var(--txt1); margin: 0; line-height: 1.3;
+  }
+  .pg-hd-left p {
+    font-size: 12px; color: var(--txt3);
+    margin: 3px 0 0;
+  }
+  .pg-hd-right { display: flex; gap: 8px; align-items: center; }
+
+  /* ============ Content ============ */
+  .content {
+    padding: 14px 18px;
+    flex: 1; overflow: auto;
+  }
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 14px; align-items: stretch;
+  }
+
+  /* ============ Card ============ */
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shc);
+  }
+  .chd {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px;
+  }
+  .cht {
+    font-size: 14px; font-weight: 700;
+    color: var(--txt1);
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+  .cht .badge-num {
+    background: var(--bg);
+    color: var(--txt3);
+    font-size: 11px; font-weight: 600;
+    padding: 0 7px; border-radius: 10px;
+    line-height: 17px; height: 18px;
+    display: inline-flex; align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .chd-actions { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--txt3); }
+  .chd-actions a { color: var(--pri); text-decoration: none; font-weight: 600; }
+  .chd-actions a:hover { text-decoration: underline; }
+
+  /* ============ Info Card ============ */
+  .info-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 12px 16px 14px;
+    position: relative;
+  }
+  .info-status-corner {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 1;
+  }
+  .info-row1 {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .info-tags { display: flex; gap: 6px; margin-bottom: 5px; align-items: center; min-height: 20px; }
+  .info-id-pill {
+    display: inline-flex; align-items: center;
+    background: var(--bg); color: var(--txt2);
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 3px;
+    border: 1px solid var(--border);
+    font-family: 'SF Mono', 'Menlo', monospace;
+    white-space: nowrap;
+  }
+  .info-meta-text {
+    font-size: 12px; color: var(--txt3);
+  }
+  .info-meta-text .sep { color: var(--txt4); margin: 0 5px; }
+  .info-card-title {
+    font-size: 16px; font-weight: 700;
+    color: var(--txt1);
+    line-height: 1.35; margin: 0;
+  }
+  .info-row2 {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 18px; padding-top: 12px;
+  }
+  .info-item { min-width: 0; }
+  .info-item-label {
+    font-size: 11.5px; color: var(--txt3);
+    margin-bottom: 4px; white-space: nowrap;
+    font-weight: 500;
+  }
+  .info-item-value {
+    font-size: 15px; font-weight: 700; color: var(--txt1);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .info-item-value.highlight { color: var(--pri); }
+  .info-item-value small {
+    font-size: 11.5px; font-weight: 500;
+    color: var(--txt3); margin-left: 3px;
+  }
+
+  /* ============ Tags (胶囊形) ============ */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .tag-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%; background: currentColor;
+  }
+  .tag-g  { background: var(--green-l); color: var(--green-d); }
+  .tag-r  { background: var(--red-l);   color: var(--red-d); }
+  .tag-o  { background: var(--amber-l); color: var(--amber-d); }
+  .tag-b  { background: var(--pri-l);   color: var(--pri-d); }
+  .tag-d  { background: var(--bg);      color: var(--txt3); }
+
+  /* ============ Banner ============ */
+  .banner {
+    margin-top: 12px;
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--red-l);
+    border: 1px solid #FCA5A5;
+    border-left: 4px solid var(--red);
+  }
+  .banner-ico { width: 18px; height: 18px; flex-shrink: 0; color: var(--red); }
+  .banner-body { flex: 1; min-width: 0; line-height: 1.55; font-size: 13px; }
+  .banner-title { font-weight: 700; color: var(--red-d); margin-right: 6px; }
+  .banner-text { color: #7F1D1D; }
+  .banner-text strong { font-weight: 700; }
+  .banner-action {
+    flex-shrink: 0; background: #fff;
+    border: 1px solid #FCA5A5; color: var(--red);
+    font-size: 12px; font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 5px; cursor: pointer; height: 28px;
+    white-space: nowrap; font-family: inherit;
+  }
+  .banner-action:hover { background: var(--red-l); border-color: var(--red); }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 30px; padding: 0 13px;
+    border-radius: 5px;
+    font-size: 13px; font-weight: 600;
+    border: none;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .bp { background: var(--pri); color: #fff; }
+  .bp:hover { background: var(--pri-d); }
+  .bo { background: #fff; color: var(--txt2); border: 1px solid var(--border); }
+  .bo:hover { color: var(--pri); border-color: var(--pri); }
+  .bt { background: transparent; color: var(--pri); padding: 0 6px; height: 26px; font-size: 12.5px; }
+  .bt:hover { color: var(--pri-d); text-decoration: underline; }
+  .bs { height: 26px; font-size: 12px; padding: 0 10px; border-radius: 4px; }
+  .bl { height: 34px; padding: 0 18px; font-size: 13.5px; }
+
+  /* ============ Table ============ */
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+  }
+  .tbl thead th {
+    background: var(--bg);
+    color: var(--txt3);
+    font-weight: 600;
+    text-align: left;
+    padding: 9px 12px;
+    font-size: 11.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    letter-spacing: 0.4px;
+  }
+  .tbl thead th:first-child { padding-left: 16px; }
+  .tbl thead th:last-child { padding-right: 16px; text-align: center; }
+  .tbl tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border-l);
+    vertical-align: middle;
+  }
+  .tbl tbody td:first-child { padding-left: 16px; }
+  .tbl tbody td:last-child { padding-right: 16px; text-align: center; }
+  .tbl tbody tr:last-child td { border-bottom: none; }
+  .tbl tbody tr:hover td { background: #FAFBFD; }
+  .tbl tbody tr.row-warning { background: #FFFCF2; }
+  .tbl tbody tr.row-warning:hover td { background: #FFF8E5; }
+  .tbl tbody tr.row-danger { background: #FFF7F6; }
+  .tbl tbody tr.row-danger:hover td { background: #FFEDEC; }
+  .tbl tbody tr.row-recommended {
+    background: #EFF6FF;
+  }
+  .tbl tbody tr.row-recommended td:first-child {
+    position: relative;
+  }
+  .tbl tbody tr.row-recommended td:first-child::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--pri);
+  }
+  .tbl tbody tr.row-recommended:hover td { background: #DBEAFE; }
+  .tbl tbody tr.row-empty td { color: var(--txt4); }
+
+  .sort-ico {
+    display: inline-block; vertical-align: -2px;
+    margin-left: 3px;
+    color: var(--txt4); width: 11px; height: 11px;
+  }
+
+  /* 供应商单元格(简化) */
+  .sup-info { min-width: 0; flex: 1; }
+  .sup-name-row {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sup-name {
+    font-weight: 600; color: var(--txt1);
+    font-size: 13px; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .row-empty .sup-name { color: var(--txt3); font-weight: 500; }
+  .reco-mini-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--pri-l); color: var(--pri);
+    border: 1px solid var(--pri-soft);
+    font-size: 10.5px; font-weight: 700;
+    padding: 1px 7px 1px 5px; border-radius: 9px;
+    flex-shrink: 0; white-space: nowrap;
+    line-height: 14px; height: 18px;
+    letter-spacing: 0.3px;
+  }
+  .reco-mini-tag svg {
+    width: 10px; height: 10px;
+    flex-shrink: 0;
+  }
+  .sup-meta {
+    font-size: 11.5px; color: var(--txt3);
+    margin-top: 3px; white-space: nowrap;
+    font-weight: 500;
+  }
+  .sup-meta .stars { color: var(--gold); margin: 0 5px 0 4px; letter-spacing: -0.5px; }
+  .sup-meta .sep { color: var(--txt4); margin: 0 5px; }
+
+  /* 价格 */
+  .price-main {
+    font-size: 14.5px; font-weight: 700;
+    color: var(--txt1); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-unit { font-size: 11.5px; color: var(--txt3); margin-top: 1px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .price-diff {
+    font-size: 11px; margin-top: 2px;
+    white-space: nowrap; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-diff.up { color: var(--red); }
+  .price-diff.down { color: var(--green); }
+
+  /* 历史合作(简化) */
+  .hist-cell {
+    min-width: 0;
+  }
+  .hist-count { font-weight: 700; color: var(--txt1); white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hist-rate { font-size: 11.5px; color: var(--txt3); white-space: nowrap; margin-top: 2px; font-weight: 500; }
+
+  /* 交期 */
+  .deli-cell { white-space: nowrap; }
+  .deli-days { font-weight: 700; color: var(--txt1); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .deli-meta { font-size: 11px; color: var(--txt3); margin-top: 1px; font-weight: 500; }
+  .deli-meta.warn { color: var(--red); font-weight: 600; }
+
+  /* 时间 */
+  .time-cell { font-size: 12px; color: var(--txt3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* 表格底部说明 */
+  .tbl-footer {
+    font-size: 11.5px; color: var(--txt4);
+    padding: 9px 16px 11px;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border-l);
+    border-radius: 0 0 8px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .tbl-footer-left { display: flex; align-items: center; gap: 5px; }
+  .tbl-footer-ico { width: 12px; height: 12px; flex-shrink: 0; }
+
+  /* ============ Action Bar ============ */
+  .action-bar {
+    margin-top: 12px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 11px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .action-summary {
+    font-size: 13px; color: var(--txt2);
+    flex: 1; min-width: 0; line-height: 1.4;
+    font-weight: 500;
+  }
+  .action-summary strong { color: var(--txt1); font-weight: 700; }
+  .action-summary .check-ico {
+    width: 14px; height: 14px;
+    color: var(--green);
+    display: inline-block; vertical-align: -3px; margin-right: 4px;
+  }
+  .action-buttons { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* 图例 */
+  .legend-row {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 12px; color: var(--txt3);
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .legend-row span { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .legend-divider { width: 1px; height: 11px; background: var(--border); }
+
+  /* ============ Recommendation Drawer (右侧 280px) ============ */
+  .reco {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shc);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .reco-hd {
+    padding: 12px 14px 0;
+    border-bottom: 1px solid var(--border-l);
+  }
+  .reco-hd-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+    min-height: 20px;
+  }
+  .reco-title {
+    font-size: 13.5px; font-weight: 700; color: var(--txt1);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .reco-title-ico {
+    width: 14px; height: 14px;
+    color: var(--pri);
+  }
+  .reco-conf {
+    font-size: 11px; color: var(--txt3);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .reco-conf strong { color: var(--txt1); font-weight: 700; }
+
+  .reco-tabs {
+    display: flex; gap: 3px;
+    margin-top: 10px;
+    background: var(--bg);
+    padding: 2px;
+    border-radius: 5px;
+  }
+  .reco-tab {
+    flex: 1; text-align: center;
+    padding: 4px 0;
+    font-size: 12px; color: var(--txt3);
+    cursor: pointer;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  .reco-tab.active {
+    background: #fff; color: var(--pri);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .reco-tab:not(.active):hover { color: var(--txt1); }
+
+  .reco-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 9px;
+    padding: 8px 0 10px;
+    border-top: 1px dashed var(--border-l);
+    font-size: 11px; color: var(--txt3);
+    font-weight: 500;
+  }
+  .reco-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .reco-bd { padding: 12px 14px; }
+
+  .reco-tag-line {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 7px;
+  }
+  .reco-rank {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--pri); color: #fff;
+    font-size: 10.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+    letter-spacing: 0.3px; white-space: nowrap;
+    line-height: 14px;
+  }
+  .reco-strategy {
+    display: inline-flex; align-items: center;
+    background: var(--bg);
+    color: var(--txt3);
+    font-size: 10.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px;
+    line-height: 14px;
+  }
+  .reco-sup-name {
+    font-size: 14px; font-weight: 700;
+    color: var(--txt1); line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .reco-sup-meta {
+    font-size: 11.5px; color: var(--txt3); line-height: 1.55;
+    font-weight: 500;
+  }
+  .reco-sup-meta strong {
+    color: var(--txt1); font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reco-divider {
+    height: 1px; background: var(--border-l);
+    margin: 12px 0;
+  }
+
+  .reco-score-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .reco-score-label { font-size: 11.5px; color: var(--txt3); font-weight: 500; }
+  .reco-score-value {
+    font-size: 26px; font-weight: 700;
+    color: var(--txt1); line-height: 1;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .reco-score-value small {
+    font-size: 11px; color: var(--txt4);
+    font-weight: 500; margin-left: 2px;
+  }
+  .reco-score-bar {
+    width: 100%; height: 4px;
+    background: var(--border-l);
+    border-radius: 2px; overflow: hidden;
+  }
+  .reco-score-bar > i {
+    display: block; height: 100%;
+    background: var(--pri); border-radius: 2px;
+  }
+
+  .sec-title {
+    font-size: 10.5px; color: var(--txt4);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 8px; font-weight: 600;
+  }
+  .reco-metrics { display: grid; gap: 8px; }
+  .reco-metric { display: flex; align-items: center; gap: 8px; }
+  .reco-metric-label {
+    font-size: 11.5px; color: var(--txt3);
+    width: 64px; flex-shrink: 0; white-space: nowrap;
+    font-weight: 500;
+  }
+  .reco-metric-bar {
+    flex: 1; height: 4px;
+    background: var(--border-l);
+    border-radius: 2px; overflow: hidden;
+    min-width: 0;
+  }
+  .reco-metric-bar > i { display: block; height: 100%; background: var(--pri); }
+  .reco-metric-bar > i.g { background: var(--green); }
+  .reco-metric-value {
+    font-size: 11.5px; color: var(--txt1); font-weight: 700;
+    min-width: 36px; text-align: right; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reco-reasons {}
+  .reco-reason {
+    display: flex; align-items: flex-start; gap: 7px;
+    padding: 5px 0;
+    font-size: 12px; color: var(--txt2);
+    line-height: 1.55;
+  }
+  .reco-reason + .reco-reason { border-top: 1px dashed var(--border-l); }
+  .reco-reason-ico {
+    width: 13px; height: 13px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .reco-reason-ico.ok { color: var(--green); }
+  .reco-reason-ico.warn { color: var(--amber); }
+  .reco-reason.warn-text { color: #78350F; }
+  .reco-reason strong { color: var(--txt1); font-weight: 700; }
+
+  .reco-actions {
+    margin-top: 12px;
+    display: flex; gap: 6px;
+  }
+  .reco-actions .bp { flex: 1; }
+
+  .reco-alts {
+    border-top: 1px solid var(--border-l);
+    padding: 10px 14px 12px;
+    background: var(--bg-soft);
+    margin-top: auto;
+  }
+  .reco-alt-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .reco-alt-row:hover .alt-name { color: var(--pri); }
+  .reco-alt-row + .reco-alt-row { border-top: 1px dashed var(--border-l); }
+  .alt-rank {
+    width: 18px; flex-shrink: 0;
+    color: var(--txt4); font-size: 11px; font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .alt-name {
+    flex: 1; min-width: 0;
+    color: var(--txt2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-weight: 500;
+  }
+  .alt-score {
+    color: var(--txt1); font-weight: 700;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* ============ Modal 弹窗 ============ */
+  .modal-mask {
+    position: fixed; inset: 0;
+    background: rgba(15, 19, 28, 0.45);
+    display: none;
+    align-items: flex-start; justify-content: center;
+    padding: 56px 20px 40px;
+    z-index: 999;
+    overflow-y: auto;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 720px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.18), 0 4px 12px rgba(0,0,0,0.06);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .modal-hd {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px;
+  }
+  .modal-hd-left { min-width: 0; flex: 1; }
+  .modal-title-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .modal-title {
+    font-size: 16px; font-weight: 700;
+    color: var(--txt1); line-height: 1.4;
+    margin: 0;
+  }
+  .modal-sub {
+    font-size: 11.5px; color: var(--txt3);
+    margin-top: 4px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .modal-close {
+    width: 28px; height: 28px;
+    background: var(--bg);
+    border: none;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--txt3);
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: #E5E7EB; color: var(--txt1); }
+
+  .modal-bd {
+    padding: 14px 18px;
+    flex: 1;
+  }
+
+  /* KPI 行(弹窗内紧凑版) */
+  .modal-kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-l);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .modal-kpi {
+    padding: 10px 14px;
+    border-right: 1px solid var(--border-l);
+  }
+  .modal-kpi:last-child { border-right: none; }
+  .modal-kpi-label {
+    font-size: 11px; color: var(--txt3); font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .modal-kpi-value {
+    font-size: 17px; font-weight: 700;
+    color: var(--txt1); line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+  }
+  .modal-kpi-value small { font-size: 11.5px; color: var(--txt3); font-weight: 500; margin-left: 2px; }
+  .modal-kpi-value.pri { color: var(--pri); }
+  .modal-kpi-sub { font-size: 10.5px; color: var(--txt3); margin-top: 3px; font-weight: 500; }
+  .modal-kpi-sub.down { color: var(--green); }
+  .modal-kpi-sub.up { color: var(--red); }
+
+  /* 弹窗内 section */
+  .modal-section { margin-top: 16px; }
+  .modal-section-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .modal-section-title {
+    font-size: 12.5px; font-weight: 700;
+    color: var(--txt1);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .modal-section-title .bar {
+    width: 3px; height: 12px;
+    background: var(--pri); border-radius: 2px;
+  }
+  .modal-section-meta {
+    font-size: 11px; color: var(--txt3); font-weight: 500;
+  }
+
+  /* 价格区间条 */
+  .price-line-mini {
+    position: relative;
+    height: 50px;
+    margin: 4px 0 6px;
+  }
+  .price-track-bg {
+    position: absolute; top: 22px; left: 0; right: 0;
+    height: 6px; border-radius: 3px;
+    background: var(--border-l);
+  }
+  .price-range {
+    position: absolute; top: 22px; height: 6px;
+    background: #BBF7D0;
+    border-radius: 3px;
+  }
+  .price-marker {
+    position: absolute; top: 18px;
+    width: 2px; height: 14px;
+    background: var(--pri); z-index: 2;
+  }
+  .price-marker::after {
+    content: ''; position: absolute;
+    top: -3px; left: 50%; transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: var(--pri);
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--pri);
+  }
+  .price-marker-label {
+    position: absolute; top: -19px;
+    transform: translateX(-50%);
+    font-size: 11px; font-weight: 700;
+    color: var(--pri);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .price-tick {
+    position: absolute; top: 32px;
+    transform: translateX(-50%);
+    font-size: 10.5px; color: var(--txt3);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .price-summary {
+    font-size: 12px; color: var(--txt2);
+    margin-top: 8px; line-height: 1.6;
+  }
+  .price-summary strong { color: var(--txt1); font-weight: 700; }
+  .price-summary .down { color: var(--green); font-weight: 700; }
+  .price-summary .up { color: var(--red); font-weight: 700; }
+
+  /* 画像 grid */
+  .perf-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-l);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .perf-grid-item { min-width: 0; }
+  .perf-grid-label {
+    font-size: 11px; color: var(--txt3);
+    margin-bottom: 4px; font-weight: 500;
+  }
+  .perf-grid-value {
+    font-size: 14px; font-weight: 700;
+    color: var(--txt1);
+    font-variant-numeric: tabular-nums;
+  }
+  .perf-grid-value.green { color: var(--green-d); }
+  .perf-grid-value small { font-size: 11px; color: var(--txt3); font-weight: 500; margin-left: 2px; }
+
+  /* 风险条 */
+  .risk-bar {
+    margin-top: 10px;
+    background: var(--amber-l);
+    border: 1px solid #FDE68A;
+    border-radius: 5px;
+    padding: 9px 12px;
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12px; color: #78350F;
+    line-height: 1.5;
+  }
+  .risk-bar svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--amber); margin-top: 1px; }
+  .risk-bar strong { font-weight: 700; }
+
+  /* 历史合作行(弹窗内) */
+  .modal-hist-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0;
+    font-size: 12px;
+    border-bottom: 1px dashed var(--border-l);
+  }
+  .modal-hist-row:last-child { border-bottom: none; }
+  .modal-hist-date {
+    font-size: 11.5px; color: var(--txt3);
+    width: 60px; flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .modal-hist-desc {
+    flex: 1; min-width: 0; color: var(--txt2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .modal-hist-amount {
+    font-weight: 700; color: var(--txt1);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* 弹窗 footer */
+  .modal-ft {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .modal-ft-meta {
+    font-size: 11.5px; color: var(--txt3);
+    font-weight: 500;
+  }
+  .modal-ft-actions { display: flex; gap: 8px; }
+  .br {
+    background: #fff; color: var(--red);
+    border: 1px solid #FCA5A5;
+  }
+  .br:hover { background: var(--red-l); border-color: var(--red); }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============= Sidebar ============= -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">采</div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">ERP 采购管理系统</div>
+      </div>
+    </div>
+
+    <div class="sb-menu">
+      <div class="sb-section-label">业务</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="sb-parent-label">工作台</span>
+      </div>
+
+      <div class="sb-parent open">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+        <span class="sb-parent-label">采购询价</span>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-children">
+        <div class="sb-child">询价单管理</div>
+        <div class="sb-child active">比价定标</div>
+        <div class="sb-child">询价模板</div>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="sb-parent-label">采购合同</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M3 3h2l3 13h11l3-9H6"/></svg>
+        <span class="sb-parent-label">采购订单</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="sb-parent-label">自动化补货</span>
+      </div>
+
+      <div class="sb-section-label">资源</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="sb-parent-label">供应商管理</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        <span class="sb-parent-label">数据分析</span>
+      </div>
+
+      <div class="sb-section-label">系统</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="sb-parent-label">系统设置</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============= Main ============= -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>首页</span>
+        <span class="sep">/</span>
+        <span>采购询价</span>
+        <span class="sep">/</span>
+        <span class="current">比价定标</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>搜索单据 / 供应商</span>
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="topbar-icon-btn" title="帮助">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="topbar-icon-btn" title="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="topbar-badge"></span>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar">敏</div>
+          <div class="topbar-user-info">
+            <div class="topbar-user-name">王小敏</div>
+            <div class="topbar-user-role">采购员 · 包材组</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="pg-hd">
+      <div class="pg-hd-left">
+        <h2>比价定标 · XJ-2024-03-0287</h2>
+        <p>共收到 4 / 5 家供应商报价,系统已完成合理性预测与综合评分</p>
+      </div>
+      <div class="pg-hd-right">
+        <button class="btn bo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出报告
+        </button>
+        <button class="btn bo">查看询价单</button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <div class="page-grid">
+
+        <!-- ============ Left ============ -->
+        <div>
+
+          <!-- Info Card -->
+          <div class="info-card">
+            <span class="tag tag-b info-status-corner">
+              <span class="tag-dot"></span>
+              待定标
+            </span>
+            <div class="info-row1">
+              <div style="min-width: 0; flex: 1; padding-right: 90px;">
+                <div class="info-tags">
+                  <span class="info-id-pill">XJ-2024-03-0287</span>
+                  <span class="info-meta-text">玻璃包材<span class="sep">·</span>磨砂工艺<span class="sep">·</span>第 1 轮询价</span>
+                </div>
+                <h2 class="info-card-title">50ml 透明玻璃圆瓶(含磨砂工艺)</h2>
+              </div>
+            </div>
+
+            <div class="info-row2">
+              <div class="info-item">
+                <div class="info-item-label">采购数量</div>
+                <div class="info-item-value">30,000<small>件</small></div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">截止时间</div>
+                <div class="info-item-value">03-22 18:00<small>剩 6 天</small></div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">预算金额</div>
+                <div class="info-item-value highlight">¥300,000</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">采购员</div>
+                <div class="info-item-value" style="font-size:14px;">王小敏</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">报价进度</div>
+                <div class="info-item-value">4 / 5<small>家已报价</small></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner -->
+          <div class="banner">
+            <svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div class="banner-body">
+              <span class="banner-title">系统检测到围标风险</span>
+              <span class="banner-text">供应商 <strong>浙江华星</strong>、<strong>山东齐鲁</strong>、<strong>广州花漾</strong> 报价标准差仅 <strong>0.7%</strong>,均高于历史均价 <strong>18%</strong>,模型置信度 91.3%,建议主管定标前复核。</span>
+            </div>
+            <button class="banner-action">查看详情</button>
+          </div>
+
+          <!-- Quote Table -->
+          <div class="card" style="margin-top: 12px;">
+            <div class="chd">
+              <div class="cht">
+                供应商报价对比
+                <span class="badge-num">5</span>
+              </div>
+              <div class="chd-actions">
+                <div class="legend-row">
+                  <span><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;"></span> 合理</span>
+                  <span><span style="width:6px;height:6px;border-radius:50%;background:var(--amber);display:inline-block;"></span> 偏高</span>
+                  <span><span style="width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block;"></span> 异常</span>
+                </div>
+                <span class="legend-divider"></span>
+                <a href="#">导出 CSV</a>
+              </div>
+            </div>
+
+            <table class="tbl">
+              <colgroup>
+                <col style="width: 30%;">
+                <col style="width: 14%;">
+                <col style="width: 11%;">
+                <col style="width: 11%;">
+                <col style="width: 11%;">
+                <col style="width: 13%;">
+                <col style="width: 10%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>供应商</th>
+                  <th>
+                    报价 / 单价
+                    <svg class="sort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 10 12 5 17 10"/><polyline points="7 14 12 19 17 14"/></svg>
+                  </th>
+                  <th>AI 合理性</th>
+                  <th>历史合作</th>
+                  <th>交期</th>
+                  <th>报价时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <tr class="row-recommended">
+                  <td>
+                    <div class="sup-info">
+                      <div class="sup-name-row">
+                        <span class="sup-name">苏州金昇玻璃制品股份有限公司</span>
+                        <span class="reco-mini-tag">
+                          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 4.7L18 8l-4.5 1.3L12 14l-1.5-4.7L6 8l4.5-1.3z"/><path d="M19 14l.7 2.1L22 17l-2.3.9L19 20l-.7-2.1L16 17l2.3-.9z"/></svg>
+                          推荐
+                        </span>
+                      </div>
+                      <div class="sup-meta">A 级<span class="stars">★★★★★</span><span class="sep">·</span>累计 12 次合作</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="price-main">¥285,000</div>
+                    <div class="price-unit">¥9.50 / 件</div>
+                    <div class="price-diff down">较均价 -1.7%</div>
+                  </td>
+                  <td>
+                    <span class="tag tag-g"><span class="tag-dot"></span>合理</span>
+                  </td>
+                  <td>
+                    <div class="hist-cell">
+                      <div class="hist-count">12 次</div>
+                      <div class="hist-rate">达成 96%</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="deli-cell">
+                      <div class="deli-days">18 天</div>
+                      <div class="deli-meta">早于截止 4 天</div>
+                    </div>
+                  </td>
+                  <td><span class="time-cell">03-15 09:42</span></td>
+                  <td><button class="btn bt" onclick="openDetail()">详情</button></td>
+                </tr>
+
+                <tr class="row-warning">
+                  <td>
+                    <div class="sup-info">
+                      <div class="sup-name-row">
+                        <span class="sup-name">浙江华星玻璃有限公司</span>
+                      </div>
+                      <div class="sup-meta">B 级<span class="stars">★★★★</span><span class="sep">·</span>累计 5 次合作</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="price-main">¥305,000</div>
+                    <div class="price-unit">¥10.17 / 件</div>
+                    <div class="price-diff up">较均价 +13.2%</div>
+                  </td>
+                  <td>
+                    <span class="tag tag-o"><span class="tag-dot"></span>偏高 13%</span>
+                  </td>
+                  <td>
+                    <div class="hist-cell">
+                      <div class="hist-count">5 次</div>
+                      <div class="hist-rate">达成 88%</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="deli-cell">
+                      <div class="deli-days">20 天</div>
+                      <div class="deli-meta">早于截止 2 天</div>
+                    </div>
+                  </td>
+                  <td><span class="time-cell">03-15 14:18</span></td>
+                  <td><button class="btn bt" onclick="openDetail()">详情</button></td>
+                </tr>
+
+                <tr class="row-danger">
+                  <td>
+                    <div class="sup-info">
+                      <div class="sup-name-row">
+                        <span class="sup-name">山东齐鲁玻璃股份有限公司</span>
+                      </div>
+                      <div class="sup-meta">C 级<span class="stars">★★★</span><span class="sep">·</span>累计 2 次合作</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="price-main">¥320,000</div>
+                    <div class="price-unit">¥10.67 / 件</div>
+                    <div class="price-diff up">较均价 +18.7%</div>
+                  </td>
+                  <td>
+                    <span class="tag tag-r"><span class="tag-dot"></span>异常 19%</span>
+                  </td>
+                  <td>
+                    <div class="hist-cell">
+                      <div class="hist-count">2 次</div>
+                      <div class="hist-rate">达成 75%</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="deli-cell">
+                      <div class="deli-days">22 天</div>
+                      <div class="deli-meta warn">恰达截止</div>
+                    </div>
+                  </td>
+                  <td><span class="time-cell">03-15 16:55</span></td>
+                  <td><button class="btn bt" onclick="openDetail()">详情</button></td>
+                </tr>
+
+                <tr class="row-warning">
+                  <td>
+                    <div class="sup-info">
+                      <div class="sup-name-row">
+                        <span class="sup-name">广州花漾包材有限公司</span>
+                      </div>
+                      <div class="sup-meta">B 级<span class="stars">★★★★</span><span class="sep">·</span>累计 8 次合作</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="price-main">¥298,000</div>
+                    <div class="price-unit">¥9.93 / 件</div>
+                    <div class="price-diff up">较均价 +10.5%</div>
+                  </td>
+                  <td>
+                    <span class="tag tag-o"><span class="tag-dot"></span>偏高 11%</span>
+                  </td>
+                  <td>
+                    <div class="hist-cell">
+                      <div class="hist-count">8 次</div>
+                      <div class="hist-rate">达成 91%</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="deli-cell">
+                      <div class="deli-days">19 天</div>
+                      <div class="deli-meta">早于截止 3 天</div>
+                    </div>
+                  </td>
+                  <td><span class="time-cell">03-15 11:30</span></td>
+                  <td><button class="btn bt" onclick="openDetail()">详情</button></td>
+                </tr>
+
+                <tr class="row-empty">
+                  <td>
+                    <div class="sup-info">
+                      <div class="sup-name-row">
+                        <span class="sup-name">宁波明星塑业有限公司</span>
+                      </div>
+                      <div class="sup-meta">B 级<span class="stars" style="color:#D9D9D9;">★★★★</span><span class="sep">·</span>累计 6 次合作</div>
+                    </div>
+                  </td>
+                  <td><span class="tag tag-d">未报价</span></td>
+                  <td>—</td>
+                  <td>
+                    <div class="hist-cell">
+                      <div class="hist-count" style="color:var(--txt3);">6 次</div>
+                      <div class="hist-rate">达成 89%</div>
+                    </div>
+                  </td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><button class="btn bt">催办</button></td>
+                </tr>
+
+              </tbody>
+            </table>
+
+            <div class="tbl-footer">
+              <div class="tbl-footer-left">
+                <svg class="tbl-footer-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                AI 合理性预测基于品类、规格、原料行情、供应商画像 12 维特征。
+              </div>
+              <div>模型版本 LightGBM v3.2 · 更新于 01-15</div>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="action-bar">
+            <div class="action-summary">
+              <svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              已选中 <strong>苏州金昇玻璃制品股份有限公司</strong> · ¥285,000 · 与系统推荐一致
+            </div>
+            <div class="action-buttons">
+              <button class="btn bo">撤销询价</button>
+              <button class="btn bo">重新询价</button>
+              <button class="btn bo">导出比价单</button>
+              <button class="btn bp">确认定标</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ============ Right - Reco Drawer (280) ============ -->
+        <aside class="reco">
+
+          <div class="reco-hd">
+            <div class="reco-hd-row">
+              <div class="reco-title">
+                <svg class="reco-title-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>
+                  <path d="M19 4v3"/>
+                  <path d="M20.5 5.5h-3"/>
+                  <path d="M5 17v3"/>
+                  <path d="M6.5 18.5h-3"/>
+                </svg>
+                AI 智能推荐
+              </div>
+              <span class="reco-conf">置信度 <strong>94.2%</strong></span>
+            </div>
+            <div class="reco-tabs">
+              <div class="reco-tab">成本优先</div>
+              <div class="reco-tab active">质量优先</div>
+              <div class="reco-tab">风险最低</div>
+            </div>
+            <div class="reco-meta">
+              <span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                03-15 17:02 更新
+              </span>
+              <span>共 5 家比对</span>
+            </div>
+          </div>
+
+          <div class="reco-bd">
+
+            <div class="reco-tag-line">
+              <span class="reco-rank">TOP 1</span>
+              <span class="reco-strategy">质量优先</span>
+            </div>
+            <div class="reco-sup-name">苏州金昇玻璃制品股份有限公司</div>
+            <div class="reco-sup-meta">
+              A 级供应商<br>
+              报价 <strong>¥285,000</strong> · 单价 <strong>¥9.50</strong>
+            </div>
+
+            <div class="reco-divider"></div>
+
+            <div>
+              <div class="reco-score-row">
+                <span class="reco-score-label">综合得分</span>
+                <span class="reco-score-value">92.5<small>/ 100</small></span>
+              </div>
+              <div class="reco-score-bar"><i style="width: 92.5%;"></i></div>
+            </div>
+
+            <div class="reco-divider"></div>
+
+            <div>
+              <div class="sec-title">关键指标</div>
+              <div class="reco-metrics">
+                <div class="reco-metric">
+                  <span class="reco-metric-label">报价排名</span>
+                  <div class="reco-metric-bar"><i style="width:80%"></i></div>
+                  <span class="reco-metric-value">第 2</span>
+                </div>
+                <div class="reco-metric">
+                  <span class="reco-metric-label">交期达成</span>
+                  <div class="reco-metric-bar"><i class="g" style="width:96%"></i></div>
+                  <span class="reco-metric-value">96%</span>
+                </div>
+                <div class="reco-metric">
+                  <span class="reco-metric-label">质量分</span>
+                  <div class="reco-metric-bar"><i class="g" style="width:94%"></i></div>
+                  <span class="reco-metric-value">94</span>
+                </div>
+                <div class="reco-metric">
+                  <span class="reco-metric-label">风险评估</span>
+                  <div class="reco-metric-bar"><i class="g" style="width:88%"></i></div>
+                  <span class="reco-metric-value">优</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="reco-divider"></div>
+
+            <div class="reco-reasons">
+              <div class="sec-title">推荐理由</div>
+              <div class="reco-reason">
+                <svg class="reco-reason-ico ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>报价排名第 2,但比第 1 名仅高 <strong>1.8%</strong></span>
+              </div>
+              <div class="reco-reason">
+                <svg class="reco-reason-ico ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>近 12 次合作零延误,达成率 <strong>96%</strong></span>
+              </div>
+              <div class="reco-reason">
+                <svg class="reco-reason-ico ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>同类磨砂瓶项目 <strong>3 次</strong>,规格稳定</span>
+              </div>
+              <div class="reco-reason warn-text">
+                <svg class="reco-reason-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                <span>近 3 月质量分有 <strong>下滑趋势</strong>,建议加强抽检</span>
+              </div>
+            </div>
+
+            <div class="reco-actions">
+              <button class="btn bp">采纳此推荐</button>
+              <button class="btn bo">查看详情</button>
+            </div>
+          </div>
+
+          <div class="reco-alts">
+            <div class="sec-title">其他候选</div>
+            <div class="reco-alt-row">
+              <span class="alt-rank">2</span>
+              <span class="alt-name">广州花漾包材有限公司</span>
+              <span class="alt-score">85.3</span>
+            </div>
+            <div class="reco-alt-row">
+              <span class="alt-rank">3</span>
+              <span class="alt-name">浙江华星玻璃有限公司</span>
+              <span class="alt-score">78.6</span>
+            </div>
+            <div class="reco-alt-row">
+              <span class="alt-rank">4</span>
+              <span class="alt-name">山东齐鲁玻璃股份有限公司</span>
+              <span class="alt-score">62.1</span>
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============= Modal: 报价详情 ============= -->
+<div class="modal-mask" id="detailModal" onclick="if(event.target===this)closeDetail()">
+  <div class="modal">
+
+    <div class="modal-hd">
+      <div class="modal-hd-left">
+        <div class="modal-title-row">
+          <h3 class="modal-title">苏州金昇玻璃制品股份有限公司</h3>
+          <span class="tag tag-g"><span class="tag-dot"></span>合理</span>
+          <span class="tag tag-b"><span class="tag-dot"></span>系统推荐</span>
+        </div>
+        <div class="modal-sub">
+          报价单 BJ-2024-03-0287-001 · 提交于 03-15 09:42 · A 级供应商
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeDetail()" title="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-bd">
+
+      <!-- KPI 行 -->
+      <div class="modal-kpi-row">
+        <div class="modal-kpi">
+          <div class="modal-kpi-label">报价金额</div>
+          <div class="modal-kpi-value">¥285,000</div>
+          <div class="modal-kpi-sub down">较预算 -5.0%</div>
+        </div>
+        <div class="modal-kpi">
+          <div class="modal-kpi-label">单价</div>
+          <div class="modal-kpi-value">¥9.50<small>/件</small></div>
+          <div class="modal-kpi-sub down">较均价 -1.7%</div>
+        </div>
+        <div class="modal-kpi">
+          <div class="modal-kpi-label">综合得分</div>
+          <div class="modal-kpi-value pri">92.5<small>/100</small></div>
+          <div class="modal-kpi-sub">5 家中排名第 1</div>
+        </div>
+        <div class="modal-kpi">
+          <div class="modal-kpi-label">交期</div>
+          <div class="modal-kpi-value">18<small>天</small></div>
+          <div class="modal-kpi-sub">早于截止 4 天</div>
+        </div>
+      </div>
+
+      <!-- AI 合理性 -->
+      <div class="modal-section">
+        <div class="modal-section-hd">
+          <div class="modal-section-title">
+            <span class="bar"></span>
+            AI 合理性评估
+          </div>
+          <div class="modal-section-meta">模型预测合理区间 ¥260K – ¥295K</div>
+        </div>
+        <div class="price-line-mini">
+          <div class="price-track-bg"></div>
+          <div class="price-range" style="left: 25%; right: 31.25%;"></div>
+          <div class="price-marker" style="left: 56.25%;">
+            <div class="price-marker-label">¥285,000</div>
+          </div>
+          <div class="price-tick" style="left: 0%;">¥240K</div>
+          <div class="price-tick" style="left: 25%;">¥260K</div>
+          <div class="price-tick" style="left: 68.75%;">¥295K</div>
+          <div class="price-tick" style="left: 100%;">¥320K</div>
+        </div>
+        <div class="price-summary">
+          报价处于合理区间偏右,较历史均价 <span class="down">−1.7%</span>。主要影响因子:玻璃原料月度下跌 <strong>−2.3%</strong>、3 万件批量优惠 <strong>−1.5%</strong>、磨砂工艺溢价 <strong>+1.8%</strong>。
+        </div>
+      </div>
+
+      <!-- 供应商表现 -->
+      <div class="modal-section">
+        <div class="modal-section-hd">
+          <div class="modal-section-title">
+            <span class="bar"></span>
+            供应商表现
+          </div>
+          <div class="modal-section-meta">基于过去 12 次合作数据</div>
+        </div>
+        <div class="perf-grid">
+          <div class="perf-grid-item">
+            <div class="perf-grid-label">合作次数</div>
+            <div class="perf-grid-value">12<small>次</small></div>
+          </div>
+          <div class="perf-grid-item">
+            <div class="perf-grid-label">交期达成率</div>
+            <div class="perf-grid-value green">96%</div>
+          </div>
+          <div class="perf-grid-item">
+            <div class="perf-grid-label">质量分</div>
+            <div class="perf-grid-value">94<small>/100</small></div>
+          </div>
+          <div class="perf-grid-item">
+            <div class="perf-grid-label">退货率</div>
+            <div class="perf-grid-value green">0.8%</div>
+          </div>
+        </div>
+        <div class="risk-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span><strong>风险提示:</strong>近 3 个月质量分由 96 降至 94,主要为瓶口瑕疵投诉,建议下单后加强抽检。</span>
+        </div>
+      </div>
+
+      <!-- 近期合作 -->
+      <div class="modal-section">
+        <div class="modal-section-hd">
+          <div class="modal-section-title">
+            <span class="bar"></span>
+            近期合作
+          </div>
+          <div class="modal-section-meta">展示最近 4 笔 · <a href="#" style="color:var(--pri);text-decoration:none;font-weight:600;">查看全部</a></div>
+        </div>
+        <div>
+          <div class="modal-hist-row">
+            <span class="modal-hist-date">2024-01</span>
+            <span class="modal-hist-desc">100ml 喷雾瓶 · 18,000 件</span>
+            <span class="modal-hist-amount">¥120,600</span>
+          </div>
+          <div class="modal-hist-row">
+            <span class="modal-hist-date">2023-11</span>
+            <span class="modal-hist-desc">50ml 玻璃圆瓶 · 30,000 件</span>
+            <span class="modal-hist-amount">¥285,000</span>
+          </div>
+          <div class="modal-hist-row">
+            <span class="modal-hist-date">2023-08</span>
+            <span class="modal-hist-desc">30ml 滴管瓶 · 16,000 件</span>
+            <span class="modal-hist-amount">¥160,800</span>
+          </div>
+          <div class="modal-hist-row">
+            <span class="modal-hist-date">2023-05</span>
+            <span class="modal-hist-desc">15ml 滴管瓶 · 25,000 件</span>
+            <span class="modal-hist-amount">¥87,500</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer 操作 -->
+    <div class="modal-ft">
+      <div class="modal-ft-meta">联系人:张志强 · 138 0013 8000</div>
+      <div class="modal-ft-actions">
+        <button class="btn bo" onclick="closeDetail()">关闭</button>
+        <button class="btn br">否决报价</button>
+        <button class="btn bp">定为中标</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function openDetail() {
+  document.getElementById('detailModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetail() {
+  document.getElementById('detailModal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+// ESC 键关闭
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeDetail();
+});
+</script>
+
+</body>
+</html>

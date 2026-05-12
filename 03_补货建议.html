@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>补货建议 · ERP采购管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pri: #2563EB;
+    --pri-l: #EFF6FF;
+    --pri-soft: #DBE7FB;
+    --pri-d: #1D4ED8;
+    --pri-deep: #1E3A8A;
+
+    --green: #16A34A; --green-l: #DCFCE7; --green-d: #166534;
+    --amber: #EA580C; --amber-l: #FFF7ED; --amber-d: #9A3412;
+    --red:   #DC2626; --red-l:   #FEF2F2; --red-d:   #991B1B;
+    --gold:  #D97706;
+
+    --txt1: #111827;
+    --txt2: #4B5563;
+    --txt3: #6B7280;
+    --txt4: #9CA3AF;
+
+    --border: #E5E7EB;
+    --border-l: #F3F4F6;
+    --bg: #F3F6FB;
+    --bg-soft: #F9FAFB;
+
+    --sb-bg: #161B27;
+    --sb-bg-deep: #0F131C;
+    --sb-hover: #1E2435;
+    --sb-active: #252D40;
+    --sb-txt: rgba(255,255,255,0.58);
+    --sb-txt-h: rgba(255,255,255,0.88);
+    --sb-txt-a: #fff;
+    --sb-txt-dim: rgba(255,255,255,0.35);
+    --sb-border: rgba(255,255,255,0.07);
+
+    --shc: 0 1px 3px rgba(17,24,39,0.06), 0 1px 2px rgba(17,24,39,0.04);
+    --shm: 0 4px 12px rgba(17,24,39,0.06), 0 2px 4px rgba(17,24,39,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    color: var(--txt1);
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .tabnum { font-variant-numeric: tabular-nums; }
+
+  /* ============ Layout ============ */
+  .app { display: flex; height: 100vh; min-width: 1280px; overflow: hidden; }
+  .sidebar {
+    width: 192px; flex-shrink: 0;
+    background: var(--sb-bg);
+    display: flex; flex-direction: column;
+    height: 100vh;
+  }
+  .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* ============ Sidebar ============ */
+  .sb-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .sb-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--pri); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .sb-logo-text { display: flex; flex-direction: column; min-width: 0; }
+  .sb-logo-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .sb-logo-sub { font-size: 10.5px; color: var(--sb-txt); margin-top: 2px; }
+
+  .sb-menu { flex: 1; overflow-y: auto; padding: 10px 0 16px; }
+  .sb-menu::-webkit-scrollbar { width: 0; }
+  .sb-section-label {
+    font-size: 10.5px; color: var(--sb-txt-dim);
+    padding: 10px 16px 6px; letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 500;
+  }
+  .sb-parent {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; cursor: pointer;
+    color: var(--sb-txt); font-size: 13px; font-weight: 500;
+    transition: all 0.15s; user-select: none;
+  }
+  .sb-parent:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-parent.open { color: var(--sb-txt-h); }
+  .sb-parent.active { background: var(--pri); color: #fff; border-radius: 6px; }
+  .sb-parent-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.65; }
+  .sb-parent.open .sb-parent-icon, .sb-parent:hover .sb-parent-icon { opacity: 1; }
+  .sb-parent-label { flex: 1; }
+  .sb-arrow { font-size: 11px; color: inherit; transition: transform 0.2s; flex-shrink: 0; }
+  .sb-parent.open .sb-arrow { transform: rotate(90deg); }
+
+  .sb-children { overflow: hidden; }
+  .sb-child {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px 7px 44px;
+    font-size: 12.5px; color: var(--sb-txt);
+    cursor: pointer; transition: all 0.15s;
+    position: relative;
+  }
+  .sb-child::before {
+    content: ''; position: absolute;
+    left: 28px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+  }
+  .sb-child:hover { background: var(--sb-hover); color: var(--sb-txt-h); }
+  .sb-child:hover::before { background: rgba(255,255,255,0.6); }
+  .sb-child.active {
+    background: var(--pri); color: #fff; border-radius: 6px; font-weight: 500;
+  }
+  .sb-child.active::before {
+    background: var(--pri); box-shadow: 0 0 8px rgba(37,99,235,0.6);
+  }
+  .sb-child.active::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: var(--pri);
+  }
+
+  /* ============ Topbar ============ */
+  .topbar {
+    height: 50px; background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 18px; flex-shrink: 0;
+  }
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--txt3); }
+  .breadcrumb .sep { color: var(--txt4); }
+  .breadcrumb .current { color: var(--txt1); font-weight: 600; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--txt3); font-size: 12.5px;
+    cursor: pointer; margin-right: 8px; width: 220px;
+  }
+  .topbar-search:hover { border-color: var(--pri); color: var(--txt2); }
+  .kbd {
+    display: inline-flex; align-items: center; padding: 1px 5px;
+    background: #fff; border: 1px solid var(--border); border-radius: 3px;
+    font-size: 10.5px; color: var(--txt3);
+    font-family: 'SF Mono', 'Menlo', monospace; margin-left: auto;
+  }
+  .topbar-icon-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px; cursor: pointer; color: var(--txt3); position: relative;
+  }
+  .topbar-icon-btn:hover { background: var(--bg); color: var(--txt1); }
+  .topbar-badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px; background: var(--red); border-radius: 50%;
+  }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 8px 0 14px; margin-left: 6px;
+    border-left: 1px solid var(--border);
+    height: 32px; cursor: pointer; border-radius: 5px;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    background: var(--pri); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .topbar-user-info { line-height: 1.2; white-space: nowrap; }
+  .topbar-user-name { font-size: 13px; font-weight: 600; }
+  .topbar-user-role { font-size: 10.5px; color: var(--txt3); margin-top: 1px; }
+
+  /* ============ Page Header ============ */
+  .pg-hd {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .pg-hd-left h2 { font-size: 15px; font-weight: 700; color: var(--txt1); margin: 0; line-height: 1.3; }
+  .pg-hd-left p { font-size: 12px; color: var(--txt3); margin: 3px 0 0; }
+  .pg-hd-right { display: flex; gap: 8px; align-items: center; }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 30px; padding: 0 13px; border-radius: 5px;
+    font-size: 13px; font-weight: 600; border: none;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .bp { background: var(--pri); color: #fff; }
+  .bp:hover { background: var(--pri-d); }
+  .bo { background: #fff; color: var(--txt2); border: 1px solid var(--border); }
+  .bo:hover { color: var(--pri); border-color: var(--pri); }
+  .bt { background: transparent; color: var(--pri); padding: 0 6px; height: 26px; font-size: 12.5px; }
+  .bt:hover { color: var(--pri-d); text-decoration: underline; }
+  .bs { height: 26px; font-size: 12px; padding: 0 10px; border-radius: 4px; }
+  .bl { height: 34px; padding: 0 18px; font-size: 13.5px; }
+
+  /* ============ Tags ============ */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap;
+  }
+  .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .tag-g { background: var(--green-l); color: var(--green-d); }
+  .tag-r { background: var(--red-l); color: var(--red-d); }
+  .tag-o { background: var(--amber-l); color: var(--amber-d); }
+  .tag-b { background: var(--pri-l); color: var(--pri-d); }
+  .tag-d { background: var(--bg); color: var(--txt3); }
+
+  /* ============ Content ============ */
+  .content { padding: 14px 18px; flex: 1; overflow: auto; }
+
+  /* ============ KPI Row ============ */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .kpi-label {
+    font-size: 11.5px; color: var(--txt3); font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .kpi-label .kpi-icon { width: 14px; height: 14px; flex-shrink: 0; }
+  .kpi-big {
+    font-size: 26px; font-weight: 700; color: var(--txt1);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25; margin-top: 4px;
+  }
+  .kpi-sub {
+    font-size: 11.5px; color: var(--txt4); font-weight: 500;
+    margin-top: 2px;
+  }
+  .kpi-trend {
+    font-size: 11.5px; font-weight: 600; margin-top: 4px;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .kpi-trend.up { color: var(--pri); }
+  .kpi-trend.down-good { color: var(--green); }
+  .kpi-trend.warn { color: var(--red); }
+  .kpi-trend.muted { color: var(--txt4); }
+
+  /* ============ Filter Bar ============ */
+  .filter-bar {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-select {
+    height: 30px; padding: 0 28px 0 10px;
+    border: 1px solid var(--border); border-radius: 5px;
+    font-size: 12.5px; color: var(--txt2);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
+    appearance: none; font-family: inherit; cursor: pointer;
+  }
+  .filter-select:hover { border-color: var(--pri); }
+  .filter-tags { display: flex; gap: 6px; }
+  .filter-tag {
+    height: 28px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 14px;
+    font-size: 12px; font-weight: 500; color: var(--txt2);
+    background: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.12s;
+  }
+  .filter-tag:hover { border-color: var(--pri); color: var(--pri); }
+  .filter-tag.active { background: var(--pri-l); border-color: var(--pri-soft); color: var(--pri); font-weight: 600; }
+  .filter-search {
+    height: 30px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 5px;
+    font-size: 12.5px; color: var(--txt1);
+    width: 180px; font-family: inherit;
+  }
+  .filter-search::placeholder { color: var(--txt4); }
+  .filter-search:focus { outline: none; border-color: var(--pri); }
+  .filter-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .filter-sort {
+    font-size: 12px; color: var(--txt3); font-weight: 500;
+    display: flex; align-items: center; gap: 4px; cursor: pointer;
+  }
+  .filter-sort:hover { color: var(--pri); }
+
+  /* ============ Replenishment Card (补货建议卡片) ============ */
+  .rpl-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .rpl-card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc);
+    display: flex; align-items: stretch;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.12s;
+  }
+  .rpl-card:hover { box-shadow: var(--shm); }
+
+  .rpl-card.urgent::before,
+  .rpl-card.anomaly::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px; z-index: 1;
+  }
+  .rpl-card.urgent::before { background: var(--red); }
+  .rpl-card.anomaly::before { background: var(--amber); }
+
+  /* SKU 缩略图 */
+  .rpl-thumb {
+    width: 56px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px 0 12px 14px;
+  }
+  .rpl-thumb-box {
+    width: 36px; height: 36px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rpl-thumb-box svg { width: 20px; height: 20px; }
+  .rpl-thumb-box.glass { background: #EFF6FF; color: #2563EB; }
+  .rpl-thumb-box.plastic { background: #F0FDF4; color: #16A34A; }
+  .rpl-thumb-box.oil { background: #FFF7ED; color: #EA580C; }
+  .rpl-thumb-box.print { background: #FEF2F2; color: #DC2626; }
+  .rpl-thumb-box.hydrosol { background: #F5F3FF; color: #7C3AED; }
+
+  /* SKU 主信息区 — 固定宽度,不撑满 */
+  .rpl-info {
+    flex: 0 0 36%; padding: 12px 14px;
+    display: flex; flex-direction: column; justify-content: center;
+    min-width: 0;
+  }
+  .rpl-name-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  .rpl-name {
+    font-size: 13px; font-weight: 600; color: var(--txt1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .rpl-mini-tag {
+    font-size: 10.5px; font-weight: 700; padding: 1px 7px;
+    border-radius: 9px; white-space: nowrap; line-height: 16px;
+  }
+  .rpl-mini-tag.urgent { background: var(--red-l); color: var(--red-d); }
+  .rpl-mini-tag.review { background: var(--amber-l); color: var(--amber-d); }
+  .rpl-metrics { display: flex; gap: 18px; margin-bottom: 3px; }
+  .rpl-metric { display: flex; flex-direction: column; }
+  .rpl-metric-label { font-size: 10.5px; color: var(--txt4); font-weight: 500; line-height: 1.45; }
+  .rpl-metric-value { font-size: 13px; font-weight: 600; color: var(--txt1); font-variant-numeric: tabular-nums; line-height: 1.45; }
+  .rpl-alert {
+    font-size: 11px; color: var(--red); font-weight: 500;
+    display: flex; align-items: flex-start; gap: 4px;
+    margin-top: 4px; line-height: 1.4;
+  }
+  .rpl-alert svg { flex-shrink: 0; margin-top: 1px; }
+  .rpl-alert.amber { color: var(--amber); }
+
+  /* AI 推荐区 — flex:1 填充中间 */
+  .rpl-ai {
+    flex: 1 1 0; padding: 12px 14px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-left: 1px solid var(--border-l);
+    min-width: 0;
+  }
+  .rpl-ai-qty {
+    font-size: 15px; font-weight: 700; color: var(--pri);
+    font-variant-numeric: tabular-nums; line-height: 1.3;
+  }
+  .rpl-ai-supplier {
+    font-size: 11.5px; color: var(--txt2); font-weight: 500; margin-top: 4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .rpl-ai-supplier strong { font-weight: 600; color: var(--txt1); }
+  .rpl-ai-reasons { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .rpl-ai-reason {
+    font-size: 11.5px; color: var(--txt3); font-weight: 500;
+    display: flex; align-items: center; gap: 4px; line-height: 1.4;
+  }
+  .rpl-ai-reason .ico-ok { color: var(--green); width: 11px; height: 11px; flex-shrink: 0; }
+  .rpl-ai-reason .ico-warn { color: var(--amber); width: 11px; height: 11px; flex-shrink: 0; }
+
+  /* 操作按钮区 — 2×2 网格 */
+  .rpl-actions {
+    flex: 0 0 auto; padding: 12px 14px;
+    display: flex; flex-direction: column; align-items: stretch;
+    justify-content: center; gap: 6px;
+    border-left: 1px solid var(--border-l);
+    min-width: 170px;
+  }
+  .rpl-btn-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .rpl-btn-grid .btn { justify-content: center; white-space: nowrap; }
+  .rpl-actions-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 3px;
+  }
+  .rpl-id {
+    font-size: 10px; color: var(--txt4);
+    font-family: 'SF Mono', 'Menlo', monospace;
+  }
+  .rpl-toggle {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 500; color: var(--pri);
+    cursor: pointer; background: none; border: none;
+    padding: 0; font-family: inherit;
+  }
+  .rpl-toggle:hover { color: var(--pri-d); text-decoration: underline; }
+  .rpl-toggle svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+  /* ============ Expanded Detail (展开态) ============ */
+  .rpl-expand {
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border-l);
+    border-radius: 0 0 8px 8px;
+    padding: 20px;
+    display: grid; grid-template-columns: 70% 30%;
+    gap: 20px;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease, opacity 0.25s ease;
+    max-height: 600px; opacity: 1;
+  }
+  .rpl-expand.collapsed {
+    max-height: 0; padding-top: 0; padding-bottom: 0;
+    opacity: 0; border-top-color: transparent;
+  }
+  .rpl-card-wrap {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--shc); overflow: hidden;
+  }
+  /* 展开态时,内部卡片不要自带阴影和圆角,由外层 wrap 统一管理 */
+  .rpl-card-wrap > .rpl-card {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .rpl-card-wrap > .rpl-card:hover {
+    box-shadow: none;
+  }
+
+  /* Chart area */
+  .chart-area { }
+  .chart-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .chart-title {
+    font-size: 13px; font-weight: 600; color: var(--txt1);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chart-title svg { width: 14px; height: 14px; color: var(--pri); }
+  .chart-legend { display: flex; align-items: center; gap: 14px; }
+  .chart-legend-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--txt3); font-weight: 500;
+  }
+  .legend-line { width: 16px; height: 2px; border-radius: 1px; }
+  .legend-line.solid { background: var(--pri); }
+  .legend-line.dashed { background: var(--pri); border-top: 2px dashed var(--pri); height: 0; }
+  .legend-area { width: 12px; height: 8px; background: var(--pri); opacity: 0.18; border-radius: 1px; }
+
+  .chart-meta {
+    font-size: 11px; color: var(--txt4); margin-top: 10px; font-weight: 500;
+  }
+
+  /* AI model info card */
+  .model-card { }
+  .model-card-title {
+    font-size: 13px; font-weight: 600; color: var(--txt1);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .model-card-title svg { width: 14px; height: 14px; color: var(--pri); }
+  .model-rows { display: flex; flex-direction: column; gap: 10px; }
+  .model-row { display: flex; flex-direction: column; gap: 1px; }
+  .model-row-label { font-size: 11px; color: var(--txt4); font-weight: 500; }
+  .model-row-value { font-size: 13px; font-weight: 600; color: var(--txt1); }
+  .model-row-value.green { color: var(--green); }
+  .model-desc {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--border-l);
+    font-size: 11.5px; color: var(--txt3); line-height: 1.65;
+    font-weight: 400;
+  }
+  .model-link {
+    margin-top: 12px;
+  }
+
+  /* ============ Pagination ============ */
+  .pagination {
+    display: flex; align-items: center;
+    margin-top: 16px; padding: 10px 2px;
+    gap: 16px;
+  }
+  .pagination-info {
+    font-size: 12px; color: var(--txt3); font-weight: 500; white-space: nowrap; flex-shrink: 0;
+  }
+  .pagination-info strong { font-weight: 600; color: var(--txt1); }
+  .pg-right {
+    display: flex; align-items: center; gap: 12px;
+    margin-left: auto;
+  }
+  .pagination-pages {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .pg-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px; padding: 0 6px;
+    border: 1px solid var(--border); border-radius: 5px;
+    background: #fff; color: var(--txt2);
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    font-family: inherit; transition: all 0.12s;
+    font-variant-numeric: tabular-nums;
+  }
+  .pg-btn:hover { border-color: var(--pri); color: var(--pri); }
+  .pg-btn.active {
+    background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 600;
+  }
+  .pg-btn.disabled {
+    color: var(--txt4); cursor: not-allowed; opacity: 0.5;
+  }
+  .pg-btn.disabled:hover { border-color: var(--border); color: var(--txt4); }
+  .pg-size {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--txt3); white-space: nowrap;
+  }
+  .pg-size select {
+    height: 28px; padding: 0 22px 0 8px;
+    border: 1px solid var(--border); border-radius: 5px;
+    font-size: 12px; font-family: inherit; color: var(--txt2);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 6px center no-repeat;
+    appearance: none; cursor: pointer; outline: none;
+  }
+  .pg-jump {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--txt3); white-space: nowrap;
+  }
+  .pg-jump-input {
+    width: 38px; height: 28px;
+    border: 1px solid var(--border); border-radius: 5px;
+    text-align: center; font-size: 12px; color: var(--txt1);
+    font-family: inherit; font-variant-numeric: tabular-nums; padding: 0;
+  }
+  .pg-jump-input:focus { outline: none; border-color: var(--pri); }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============= Sidebar ============= -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">采</div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">ERP 采购管理系统</div>
+      </div>
+    </div>
+    <div class="sb-menu">
+      <div class="sb-section-label">业务</div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+        <span class="sb-parent-label">采购询价</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="sb-parent-label">采购合同</span>
+        <span class="sb-arrow">›</span>
+      </div>
+
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M3 3h2l3 13h11l3-9H6"/></svg>
+        <span class="sb-parent-label">采购订单</span>
+      </div>
+
+      <div class="sb-parent open">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="sb-parent-label">自动化补货</span>
+        <span class="sb-arrow">›</span>
+      </div>
+      <div class="sb-children">
+        <div class="sb-child active">补货建议</div>
+        <div class="sb-child">补货策略</div>
+        <div class="sb-child">执行记录</div>
+      </div>
+
+      <div class="sb-section-label">资源</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="sb-parent-label">供应商管理</span>
+      </div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        <span class="sb-parent-label">数据分析</span>
+      </div>
+
+      <div class="sb-section-label">系统</div>
+      <div class="sb-parent">
+        <svg class="sb-parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="sb-parent-label">系统设置</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============= Main ============= -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>首页</span>
+        <span class="sep">/</span>
+        <span>自动化补货</span>
+        <span class="sep">/</span>
+        <span class="current">补货建议</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>搜索单据 / 供应商</span>
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="topbar-icon-btn" title="帮助">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="topbar-icon-btn" title="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="topbar-badge"></span>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar">敏</div>
+          <div class="topbar-user-info">
+            <div class="topbar-user-name">王小敏</div>
+            <div class="topbar-user-role">采购员 · 包材组</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="pg-hd">
+      <div class="pg-hd-left">
+        <h2>补货建议</h2>
+        <p>AI 已为你预测未来 15 天需求,共生成 8 条建议(2 条告急 / 3 条需复核)</p>
+      </div>
+      <div class="pg-hd-right">
+        <button class="btn bo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1"/></svg>
+          补货策略配置
+        </button>
+        <button class="btn bo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出 Excel
+        </button>
+        <button class="btn bp">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          批量采纳
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- KPI Row -->
+      <div class="kpi-row">
+        <!-- KPI 1 -->
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+            待处理建议
+          </div>
+          <div class="kpi-big tabnum">23</div>
+          <div class="kpi-sub">本周生成</div>
+          <div class="kpi-trend up">↑ +5</div>
+        </div>
+        <!-- KPI 2 -->
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            异常需求预警
+          </div>
+          <div class="kpi-big tabnum">3</div>
+          <div class="kpi-sub">需人工复核</div>
+          <div class="kpi-trend warn">⚠ 需关注</div>
+        </div>
+        <!-- KPI 3 -->
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="var(--txt3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            预测覆盖 SKU
+          </div>
+          <div class="kpi-big tabnum">1,287</div>
+          <div class="kpi-sub">覆盖全品类</div>
+          <div class="kpi-trend muted">全量</div>
+        </div>
+        <!-- KPI 4 -->
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+            模型 MAPE
+          </div>
+          <div class="kpi-big tabnum">17.8%</div>
+          <div class="kpi-sub">近 30 天滚动</div>
+          <div class="kpi-trend down-good">↓ 2.1pp 优于目标</div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <select class="filter-select">
+          <option>全部品类</option>
+          <option>玻璃包材</option>
+          <option>塑料包材</option>
+          <option>原料</option>
+          <option>印刷物料</option>
+          <option>营销物料</option>
+        </select>
+        <select class="filter-select">
+          <option>全部仓库</option>
+          <option>上海主仓</option>
+          <option>苏州中转仓</option>
+          <option>广州分仓</option>
+        </select>
+        <div class="filter-tags">
+          <span class="filter-tag active">常规</span>
+          <span class="filter-tag active">告急</span>
+          <span class="filter-tag active">异常需求</span>
+        </div>
+        <select class="filter-select">
+          <option>待处理</option>
+          <option>已采纳</option>
+          <option>已忽略</option>
+          <option>已转询价</option>
+        </select>
+        <input class="filter-search" type="text" placeholder="搜索 SKU / 供应商...">
+        <div class="filter-right">
+          <button class="btn bt bs">重置</button>
+          <div class="filter-sort">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"/></svg>
+            建议时间 ↓
+          </div>
+        </div>
+      </div>
+
+      <!-- Replenishment Card List -->
+      <div class="rpl-list">
+
+        <!-- ==================== Card 1: 展开态 ==================== -->
+        <div class="rpl-card-wrap">
+          <div class="rpl-card urgent">
+            <!-- Thumb -->
+            <div class="rpl-thumb">
+              <div class="rpl-thumb-box glass">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="1" width="10" height="3" rx="1"/><path d="M9 4v2.5c0 .5-.5 1.5-2 3S5 13 5 15v4a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-4c0-2-1-3-2-4.5s-2-2.5-2-3V4"/><path d="M5 17h14" opacity="0.3"/></svg>
+              </div>
+            </div>
+            <!-- Info -->
+            <div class="rpl-info">
+              <div class="rpl-name-row">
+                <span class="rpl-name">50ml 透明玻璃圆瓶(含磨砂工艺)</span>
+                <span class="rpl-mini-tag urgent">告急</span>
+              </div>
+              <div class="rpl-metrics">
+                <div class="rpl-metric">
+                  <span class="rpl-metric-label">当前库存</span>
+                  <span class="rpl-metric-value tabnum" style="color:var(--red)">580</span>
+                </div>
+                <div class="rpl-metric">
+                  <span class="rpl-metric-label">安全库存</span>
+                  <span class="rpl-metric-value tabnum">1,200</span>
+                </div>
+                <div class="rpl-metric">
+                  <span class="rpl-metric-label">在途订单</span>
+                  <span class="rpl-metric-value tabnum">0</span>
+                </div>
+              </div>
+              <div class="rpl-alert">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                库存仅余 4 天,临近双 11 提前备货窗口
+              </div>
+            </div>
+            <!-- AI -->
+            <div class="rpl-ai">
+              <div class="rpl-ai-qty tabnum">建议采购 2,800 件</div>
+              <div class="rpl-ai-supplier">推荐供应商:<strong>苏州金昇玻璃</strong> (综合得分 92.5)</div>
+              <div class="rpl-ai-reasons">
+                <div class="rpl-ai-reason">
+                  <svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  销量同比 +15%
+                </div>
+                <div class="rpl-ai-reason">
+                  <svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  安全库存阈值已突破
+                </div>
+              </div>
+            </div>
+            <!-- Footer -->
+            <div class="rpl-actions">
+              <div class="rpl-btn-grid">
+                <button class="btn bp bs">采纳并询价</button>
+                <button class="btn bo bs">调整数量</button>
+                <button class="btn bt bs">忽略</button>
+                <button class="rpl-toggle" id="toggleBtn1" onclick="toggleExpand()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                  收起预测
+                </button>
+              </div>
+              <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-001</span></div>
+            </div>
+          </div>
+
+          <!-- Expanded Detail -->
+          <div class="rpl-expand" id="expandPanel1">
+            <!-- Left: Chart -->
+            <div class="chart-area">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+                  销量预测趋势(过去 30 天 + 未来 15 天)
+                </div>
+                <div class="chart-legend">
+                  <div class="chart-legend-item"><span class="legend-line solid"></span>历史销量</div>
+                  <div class="chart-legend-item"><span class="legend-line dashed"></span>预测均值</div>
+                  <div class="chart-legend-item"><span class="legend-area"></span>置信区间</div>
+                </div>
+              </div>
+
+              <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+                <defs>
+                  <clipPath id="chartClip"><rect x="50" y="10" width="730" height="230"/></clipPath>
+                </defs>
+
+                <!-- Grid lines -->
+                <line x1="50" y1="56" x2="780" y2="56" stroke="#E5E7EB" stroke-width="0.7"/>
+                <line x1="50" y1="102" x2="780" y2="102" stroke="#E5E7EB" stroke-width="0.7"/>
+                <line x1="50" y1="148" x2="780" y2="148" stroke="#E5E7EB" stroke-width="0.7"/>
+                <line x1="50" y1="194" x2="780" y2="194" stroke="#E5E7EB" stroke-width="0.7"/>
+                <line x1="50" y1="240" x2="780" y2="240" stroke="#E5E7EB" stroke-width="0.7"/>
+
+                <!-- Y axis labels -->
+                <text x="44" y="60" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">250</text>
+                <text x="44" y="106" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">200</text>
+                <text x="44" y="152" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">150</text>
+                <text x="44" y="198" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">100</text>
+                <text x="44" y="244" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">50</text>
+
+                <!-- X axis labels -->
+                <text x="50" y="262" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">02-14</text>
+                <text x="213" y="262" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">02-24</text>
+                <text x="376" y="262" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">03-05</text>
+                <text x="536" y="262" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">03-15</text>
+                <text x="660" y="262" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">03-22</text>
+                <text x="755" y="262" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">03-30</text>
+
+                <!-- "今天" divider -->
+                <line x1="536" y1="15" x2="536" y2="240" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="4,3"/>
+                <text x="536" y="12" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif" font-weight="500">今天</text>
+
+                <!-- 315直播日 event line -->
+                <line x1="520" y1="22" x2="520" y2="240" stroke="#9CA3AF" stroke-width="0.8" stroke-dasharray="3,3"/>
+                <text x="520" y="20" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Noto Sans SC,sans-serif">315 直播日</text>
+
+                <!-- 双11备货窗口 event line -->
+                <line x1="700" y1="22" x2="700" y2="240" stroke="#EA580C" stroke-width="0.8" stroke-dasharray="3,3"/>
+                <text x="700" y="20" text-anchor="middle" fill="#EA580C" font-size="10" font-family="Noto Sans SC,sans-serif" font-weight="500">双 11 备货窗口</text>
+
+                <g clip-path="url(#chartClip)">
+
+                <!-- Confidence interval (P10-P90) -->
+                <polygon fill="#2563EB" fill-opacity="0.12" points="
+                  536,185 553,169 569,153 586,138 602,127 619,113 636,99 652,88 669,81 685,73 700,65 716,58 730,54 744,51 758,47
+                  758,76 744,78 730,81 716,86 700,93 685,101 669,110 652,118 636,128 619,143 602,156 586,166 569,179 553,194 536,210
+                "/>
+
+                <!-- Historical sales (past 30 days) - solid line -->
+                <polyline fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+                  points="
+                    50,194  67,185  83,175  100,183  117,191  133,201  150,198  167,189  183,178  200,171
+                    217,180  233,188  250,196  267,199  283,190  300,177  317,167  333,174  350,184  367,193
+                    383,198  400,190  417,181  433,170  450,160  467,171  483,183  500,194  517,197  536,189
+                  "
+                />
+
+                <!-- Forecast mean (future 15 days) - dashed line -->
+                <polyline fill="none" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,4" stroke-linejoin="round" stroke-linecap="round"
+                  points="
+                    536,189  553,178  569,166  586,153  602,142  619,130  636,116  652,103  669,96  685,88
+                    700,80  716,73  730,68  744,65  758,62
+                  "
+                />
+
+                </g>
+
+                <!-- Data point dots on forecast line -->
+                <circle cx="536" cy="189" r="3" fill="#2563EB"/>
+                <circle cx="758" cy="62" r="3" fill="#2563EB" stroke="#fff" stroke-width="1.5"/>
+
+              </svg>
+
+              <div class="chart-meta">
+                基于过去 365 天数据训练 · MAPE 17.8% · 模型 forecast-engine v3.2 · 03-15 凌晨更新
+              </div>
+            </div>
+
+            <!-- Right: AI Model Info -->
+            <div class="model-card">
+              <div class="model-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                AI 模型说明
+              </div>
+              <div class="model-rows">
+                <div class="model-row">
+                  <span class="model-row-label">模型类型</span>
+                  <span class="model-row-value">LightGBM + Prophet 混合</span>
+                </div>
+                <div class="model-row">
+                  <span class="model-row-label">训练数据</span>
+                  <span class="model-row-value tabnum">2025-03-15 ~ 2026-03-14(365 天)</span>
+                </div>
+                <div class="model-row">
+                  <span class="model-row-label">预测窗口</span>
+                  <span class="model-row-value">未来 15 天</span>
+                </div>
+                <div class="model-row">
+                  <span class="model-row-label">历史准确率</span>
+                  <span class="model-row-value green">MAPE 17.8%(目标 ≤18%）</span>
+                </div>
+              </div>
+              <div class="model-desc">
+                本模型综合考虑销售季节性、节假日效应、营销活动、原料行情等 12 维特征。当检测到异常需求时,系统会自动标记并触发人工复核流程。
+              </div>
+              <div class="model-link">
+                <button class="btn bt" style="padding-left:0">查看完整模型分析报告 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 2 ==================== -->
+        <div class="rpl-card urgent">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box plastic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 1h4v3h-4z"/><rect x="6" y="4" width="12" height="16" rx="4"/><path d="M6 8h12"/><circle cx="12" cy="14" r="2" opacity="0.3"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">30g 白色 PP 软管(印刷面 60×80mm)</span>
+              <span class="rpl-mini-tag urgent">告急</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum" style="color:var(--red)">1,200</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">3,000</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">500</span></div>
+            </div>
+            <div class="rpl-alert">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              在途订单不足以覆盖未来 15 天预测需求
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 4,500 件</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>宁波明星塑业</strong> (综合得分 88.3)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>预测需求 5,200 件</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>历史交期 12 天</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-002</span></div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 3 ==================== -->
+        <div class="rpl-card anomaly">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box oil">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="1" width="8" height="3" rx="1"/><path d="M10 4v3l-3 4v7a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-7l-3-4V4"/><path d="M7 14h10" opacity="0.3"/><path d="M12 17v-2" opacity="0.5"/><path d="M12 10l2-1.5" opacity="0.3"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">玫瑰精油 5%(法国进口)</span>
+              <span class="rpl-mini-tag review">需复核</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum">320 kg</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">200 kg</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">0</span></div>
+            </div>
+            <div class="rpl-alert amber">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              近 3 天直播带货销量异动 +280%,模型置信度 73%(偏低),建议人工复核
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 150 kg</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>上海贝森商贸 (Prosen 代理)</strong> (90.1)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>直播爆单,需复核</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>法国原产稳定供应</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-003</span></div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 4 ==================== -->
+        <div class="rpl-card">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box hydrosol">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" opacity="0.3"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">迷迭香纯露(食品级 / 200kg 桶装)</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum">4,800 kg</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">3,000 kg</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">1,000 kg</span></div>
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 2,000 kg</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>广州花漾原料</strong> (综合得分 87.6)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>月度消耗稳定</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>价格处于年内低点</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-004</span></div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 5 ==================== -->
+        <div class="rpl-card anomaly">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box print">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4" opacity="0.4"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">产品外盒(250g 铜版纸 烫金 90×60×120mm)</span>
+              <span class="rpl-mini-tag review">需复核</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum">3,500</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">8,000</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">2,000</span></div>
+            </div>
+            <div class="rpl-alert amber">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              新品上市营销提报需求 +150%,需确认营销日历
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 12,000 件</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>浙江华星印务</strong> (综合得分 86.4)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>营销活动驱动</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>已沟通营销部</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-005</span></div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 6 ==================== -->
+        <div class="rpl-card">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box plastic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="14" rx="2"/><path d="M10 8V5h4v3"/><path d="M12 2v3"/><path d="M14 2h-4"/><path d="M6 5l3 3" opacity="0.3"/><path d="M5 3l1 1" opacity="0.3"/><path d="M8 14h8" opacity="0.3"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">100ml 喷雾瓶(配 18mm 泵头)</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum">8,500</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">6,000</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">3,000</span></div>
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 5,000 件</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>宁波明星塑业</strong> (综合得分 88.3)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>季节性平稳</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>价格稳定</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-006</span></div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 7 ==================== -->
+        <div class="rpl-card anomaly">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box glass">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="5" rx="1"/><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M7 14h10" opacity="0.3"/><circle cx="12" cy="17" r="1.5" opacity="0.3"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">5g 唇膏管(透明)</span>
+              <span class="rpl-mini-tag review">需复核</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum">12,000</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">5,000</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">0</span></div>
+            </div>
+            <div class="rpl-alert amber">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              母亲节礼盒套装提前备货,营销已确认
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 8,000 件</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>苏州金昇玻璃</strong> (综合得分 92.5)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>节日营销</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>历史促销期销量参考</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-007</span></div>
+          </div>
+        </div>
+
+        <!-- ==================== Card 8 ==================== -->
+        <div class="rpl-card">
+          <div class="rpl-thumb">
+            <div class="rpl-thumb-box glass">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="9" width="8" height="13" rx="2"/><path d="M10 9V6h4v3"/><path d="M12 1v2"/><path d="M10.5 3h3v2h-3z"/><line x1="12" y1="6" x2="12" y2="9" opacity="0.4"/><path d="M8 15h8" opacity="0.3"/></svg>
+            </div>
+          </div>
+          <div class="rpl-info">
+            <div class="rpl-name-row">
+              <span class="rpl-name">15ml 滴管瓶</span>
+            </div>
+            <div class="rpl-metrics">
+              <div class="rpl-metric"><span class="rpl-metric-label">当前库存</span><span class="rpl-metric-value tabnum">2,200</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">安全库存</span><span class="rpl-metric-value tabnum">1,800</span></div>
+              <div class="rpl-metric"><span class="rpl-metric-label">在途订单</span><span class="rpl-metric-value tabnum">800</span></div>
+            </div>
+          </div>
+          <div class="rpl-ai">
+            <div class="rpl-ai-qty tabnum">建议采购 1,500 件</div>
+            <div class="rpl-ai-supplier">推荐供应商:<strong>苏州金昇玻璃</strong> (综合得分 92.5)</div>
+            <div class="rpl-ai-reasons">
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>库存接近安全线</div>
+              <div class="rpl-ai-reason"><svg class="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>上月转化率稳定</div>
+            </div>
+          </div>
+          <div class="rpl-actions">
+            <div class="rpl-btn-grid">
+              <button class="btn bp bs">采纳并询价</button>
+              <button class="btn bo bs">调整数量</button>
+              <button class="btn bt bs">忽略</button>
+              <button class="rpl-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                展开预测
+              </button>
+            </div>
+            <div class="rpl-actions-foot"><span class="rpl-id">BH-2026-03-008</span></div>
+          </div>
+        </div>
+
+      </div><!-- /rpl-list -->
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pagination-info">共 <strong>23</strong> 条建议</div>
+        <div class="pg-right">
+          <div class="pagination-pages">
+            <button class="pg-btn disabled">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button>
+            <button class="pg-btn">3</button>
+            <button class="pg-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="pg-size">
+            <select>
+              <option selected>10 条/页</option>
+              <option>20 条/页</option>
+              <option>50 条/页</option>
+            </select>
+          </div>
+          <div class="pg-jump">跳至<input class="pg-jump-input" type="text" value="">页</div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+  </div><!-- /main -->
+
+</div><!-- /app -->
+
+<script>
+function toggleExpand() {
+  var panel = document.getElementById('expandPanel1');
+  var btn = document.getElementById('toggleBtn1');
+  var isCollapsed = panel.classList.toggle('collapsed');
+  if (isCollapsed) {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg> 展开预测';
+  } else {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg> 收起预测';
+  }
+}
+</script>
+
+</body>
+</html>
